@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 import { carregarContas } from './auth-helpers'
-import { SENHA_E2E } from './e2e-db'
+import { adminRequest, removerUsuario, SENHA_E2E } from './e2e-db'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -36,6 +37,42 @@ function headers(token: string, extras: Record<string, string> = {}) {
 }
 
 test.describe('Seguranca e atomicidade', () => {
+  test('cadastro público de aluno exige o convite emitido pelo Auth', async () => {
+    const { personalId } = carregarContas()
+    const email = 'aluno-' + randomUUID() + '@shapeosteste.com'
+    const metadata = { nome: 'Aluno por convite E2E', tipo: 'ALUNO' }
+    const convite = await adminRequest('/rest/v1/convites_aluno', {
+      method: 'POST',
+      body: JSON.stringify({ personal_id: personalId, personal_nome: 'Personal E2E', email }),
+    })
+    expect(convite.ok, await convite.text()).toBe(true)
+
+    const signup = await fetch(SUPABASE_URL + '/auth/v1/signup', {
+      method: 'POST',
+      headers: headers(ANON_KEY),
+      body: JSON.stringify({ email, password: SENHA_E2E, data: metadata }),
+    })
+    const signupBody = await signup.json()
+    const signupUserId = signupBody.user?.id ?? signupBody.id
+    if (signup.ok && signupUserId) await removerUsuario(signupUserId)
+    expect(signup.ok).toBe(false)
+
+    const inviteResponse = await adminRequest('/auth/v1/invite', {
+      method: 'POST',
+      body: JSON.stringify({ email, data: metadata }),
+    })
+    const invited = await inviteResponse.json()
+    expect(inviteResponse.ok, invited.message ?? invited.msg).toBe(true)
+    try {
+      expect(invited.invited_at).toBeTruthy()
+      const links = await adminRequest('/rest/v1/personal_alunos?select=id&aluno_id=eq.' + invited.id, { method: 'GET' })
+      expect(links.ok).toBe(true)
+      expect(await links.json()).toEqual([])
+    } finally {
+      if (invited.id) await removerUsuario(invited.id)
+    }
+  })
+
   test('aluno nao consegue alterar o proprio papel', async () => {
     const { alunoEmail, alunoId } = carregarContas()
     const token = await obterToken(alunoEmail)

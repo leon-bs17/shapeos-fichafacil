@@ -90,8 +90,19 @@ Deno.serve(async (req: Request) => {
       if (!concurrentError && concurrent) return invitationReply(concurrent, false)
     }
     if (insertError || !invitation) return reply(503, { error: 'Não foi possível registrar o convite. Tente novamente.' })
-    // No personal_alunos INSERT happens here. Consent is a student-only database action.
-    if (existing) return invitationReply(invitation, false)
+    // Returning students can respond from the dashboard. Unconfirmed accounts
+    // still need an email link when a trainer sends a new invitation.
+    if (existing) {
+      const { data: account, error: accountError } = await admin.auth.admin.getUserById(existing.id)
+      if (accountError || !account.user) {
+        await admin.from('convites_aluno').update({ estado: 'CANCELADO' }).eq('id', invitation.id).eq('estado', 'PENDENTE')
+        return reply(503, { error: 'Não foi possível verificar o acesso do aluno. Tente novamente.' })
+      }
+      if (account.user.email_confirmed_at) return invitationReply(invitation, false)
+    }
+
+    // The pending invitation exists before Auth creates the account. The
+    // student still needs to accept it before any link becomes active.
 
     const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
       redirectTo: `${WEB_APP_URL}/aceitar-convite`, data: { nome, tipo: 'ALUNO' },

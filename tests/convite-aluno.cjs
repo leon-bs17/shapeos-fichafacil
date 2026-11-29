@@ -13,10 +13,16 @@ function fixture(options = {}) {
   const admin = {
     auth: {
       getUser: async () => ({ data: { user: options.invalidSession ? null : { id: 'personal-id' } }, error: null }),
-      admin: { inviteUserByEmail: async (email, config) => {
-        calls.mail++; calls.email = email; calls.config = config
-        return options.mailResult || { data: { user: { id: 'new-student' } }, error: null }
-      } },
+      admin: {
+        getUserById: async () => options.accountResult || {
+          data: { user: { email_confirmed_at: '2026-10-24T04:00:00Z' } },
+          error: null,
+        },
+        inviteUserByEmail: async (email, config) => {
+          calls.mail++; calls.email = email; calls.config = config
+          return options.mailResult || { data: { user: { id: 'new-student' } }, error: null }
+        },
+      },
     },
     from: table => {
       let fields='',mode='select',payload
@@ -71,6 +77,12 @@ async function run() {
   f = fixture({ existing: { id: 'student-id', tipo: 'ALUNO', status_conta: 'ATIVO' } })
   r = await f.request(); assert.equal(r.status, 200)
   assert.deepEqual(await r.json(), { data: { convite: { id: 'invitation-id', expira_em: '2026-10-26T04:00:00Z', estado: 'PENDENTE', novo: false } } }); assert.equal(f.calls.mail, 0)
+  const existingStudent = { id: 'student-id', tipo: 'ALUNO', status_conta: 'ATIVO' }
+  f = fixture({ existing: existingStudent, accountResult: { data: { user: {} }, error: null } })
+  r = await f.request(); assert.equal(r.status, 200)
+  assert.equal((await r.json()).data.convite.novo, true); assert.equal(f.calls.mail, 1)
+  f = fixture({ existing: existingStudent, accountResult: { data: { user: null }, error: { code: 'unavailable' } } })
+  assert.equal((await f.request()).status, 503); assert.equal(f.calls.lastUpdate.estado, 'CANCELADO'); assert.equal(f.calls.mail, 0)
   for (const existing of [{ id: 'admin-id', tipo: 'ADMIN', status_conta: 'ATIVO' }, { id: 'student-id', tipo: 'ALUNO', status_conta: 'INATIVO' }]) {
     f = fixture({ existing }); assert.equal((await f.request()).status, 409); assert.equal(f.calls.mail, 0)
   }

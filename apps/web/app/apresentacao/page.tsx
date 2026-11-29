@@ -378,8 +378,9 @@ export default function ApresentacaoPage() {
                   <Check size={16} /> Histórico sempre por perto
                 </li>
               </ul>
-              <Link href="/cadastro/aluno">
-                Criar conta de aluno <ArrowUpRight size={20} />
+              <p className={s.studentAccess}>Primeiro acesso? Peça um convite ao seu personal.</p>
+              <Link href="/login?perfil=aluno">
+                Já sou aluno · Entrar <ArrowUpRight size={20} />
               </Link>
             </article>
           </div>
@@ -499,7 +500,7 @@ export default function ApresentacaoPage() {
             <a href="#recursos">Recursos</a>
             <a href="#planos">Planos</a>
             <Link href="/cadastro">Sou personal</Link>
-            <Link href="/cadastro/aluno">Sou aluno</Link>
+            <Link href="/login?perfil=aluno">Entrar como aluno</Link>
             <Link href="/login">Entrar na plataforma</Link>
           </nav>
           <a href="#inicio" className={s.backTop}>

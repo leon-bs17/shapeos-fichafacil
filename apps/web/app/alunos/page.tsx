@@ -98,7 +98,7 @@ function AlunosConteudo() {
       }
       const convite = (data as { data?: { convite?: { id?: string; novo?: boolean } } })?.data?.convite
       if (!convite?.id) throw new Error((data as { error?: string })?.error ?? 'Não foi possível registrar o convite.')
-      setAvisoConvite(convite.novo ? 'Convite enviado por e-mail. O vínculo será ativado somente quando o aluno aceitar.' : 'Convite pendente. O aluno pode aceitar ou recusar no painel da conta dele. Nenhum acesso foi liberado.')
+      setAvisoConvite(convite.novo ? 'Convite enviado por e-mail. O vínculo será ativado quando o aluno aceitar.' : 'Convite pendente. No primeiro acesso, o aluno deve abrir o e-mail de convite. Quem já tem conta responde pelo painel.')
       void queryClient.invalidateQueries({ queryKey: ['personal-student-invitations'] })
       setEmail(''); setModalAberto(false)
     } catch (e) {
@@ -143,7 +143,7 @@ function AlunosConteudo() {
             <Label htmlFor="convite-email" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">E-mail do aluno</Label>
             <Input id="convite-email" type="email" placeholder="aluno@exemplo.com" value={email} disabled={ocupado} onChange={(e) => { setEmail(e.target.value); setErro(null) }} className="h-10" />
             <p className={styles.inviteNote}>
-              Se ainda não tem conta, o aluno receberá um e-mail. Se já tem, verá o convite no painel. O vínculo depende do aceite e o convite expira em 24 horas.
+              Se for o primeiro acesso, o aluno recebe um link para definir a própria senha. Quem já tem conta responde pelo painel. O vínculo só é ativado após o aceite. O convite expira em 24 horas.
             </p>
           </div>
           {erro ? (

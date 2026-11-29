@@ -229,7 +229,7 @@ export default function CadastroPage() {
                   </button>
                   <nav className="signup-links" aria-label="Opções de cadastro">
                     <p className="signup-login">Já tem conta? <Link href="/login">Entrar</Link></p>
-                    <span className="signup-switch-group"><span aria-hidden="true">·</span><Link href="/cadastro/aluno" className="signup-switch">Sou Aluno</Link></span>
+                    <span className="signup-switch-group"><span aria-hidden="true">·</span><Link href="/login?perfil=aluno" className="signup-switch">Entrar como aluno</Link></span>
                   </nav>
                 </form>
               )}

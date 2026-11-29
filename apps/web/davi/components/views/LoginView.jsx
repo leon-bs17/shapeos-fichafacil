@@ -15,8 +15,8 @@ function getLoginFieldErrors(form, withPassword = true) {
   return errors;
 }
 
-export const LoginView = ({ onEnter, onBiometric, error }) => {
-  const [role, setRole] = useState("personal"); // "personal" | "aluno"
+export const LoginView = ({ onEnter, onBiometric, error, initialRole = "personal" }) => {
+  const [role, setRole] = useState(initialRole);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
@@ -126,7 +126,11 @@ export const LoginView = ({ onEnter, onBiometric, error }) => {
                 {bioError && <p className="login-error" role="alert">{bioError}</p>}
               </div>}
               <p className="login-secure"><ShieldCheck size={16} aria-hidden="true"/>Acesso para Personais e Alunos</p>
-              <footer className="login-register"><p>Ainda não tem conta?</p><div><a href="/cadastro">Criar conta de Personal</a><span aria-hidden="true">·</span><a href="/cadastro/aluno">Criar conta de Aluno</a></div></footer>
+              <footer className="login-register">
+                {role === 'aluno'
+                  ? <p>Primeiro acesso? Peça um convite ao seu personal e abra o link recebido por e-mail para definir sua senha.</p>
+                  : <><p>Ainda não tem conta?</p><a href="/cadastro">Criar conta de Personal</a></>}
+              </footer>
             </div>
           </section>
         </div>
@@ -176,7 +180,6 @@ export const LoginView = ({ onEnter, onBiometric, error }) => {
         .login-secure :global(svg) { color:var(--login-brand); }
         .login-register { border-top:1px solid var(--login-line);padding-top:19px;text-align:center;font-size:11px;line-height:1.8; }
         .login-register p { margin:0 0 6px;color:var(--login-muted); }
-        .login-register div { display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:9px;row-gap:4px; }
         .login-register a { color:var(--login-brand);text-decoration:none; }
         .login-register span { color:var(--login-muted); }
         .login-password-label a:hover,.login-register a:hover { text-decoration:underline;text-underline-offset:3px; }

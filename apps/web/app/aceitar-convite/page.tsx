@@ -76,7 +76,7 @@ export default function AceitarConvitePage() {
       </form>}
       {error && <p role="alert" className={styles.error}>{error}</p>}
       {mode === 'success' && student && <><StudentInvitations studentId={student.id} /><div className={styles.state}><CheckCircle2 size={24} aria-hidden="true" /><Link href="/painel" className={styles.command}>Acessar meu painel</Link></div></>}
-      {mode === 'invalid' && <Link href="/recuperar-senha" className={styles.command}>Recuperar meu acesso</Link>}
+      {mode === 'invalid' && <><p>Se ainda não entrou na ShapeOS, peça um novo convite ao seu personal.</p><Link href="/recuperar-senha" className={styles.command}>Recuperar meu acesso</Link></>}
       {mode !== 'loading' && mode !== 'saving' && mode !== 'success' && <Link href="/login" className={styles.back}>Voltar ao login</Link>}
     </section>
   </AuthShell>

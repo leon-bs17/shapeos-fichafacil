@@ -63,7 +63,7 @@ export async function criarConta(
       email,
       password: SENHA_E2E,
       email_confirm: true,
-      user_metadata: { nome, tipo },
+      user_metadata: { nome, tipo: 'PERSONAL' },
     }),
   })
 
@@ -74,9 +74,9 @@ export async function criarConta(
     )
   }
 
-  // Test-only account approval in the isolated database; never bypass this in the app.
+  // Provision both fixture roles in the isolated database without sending email.
   const approval = await adminRequest('/rest/v1/usuarios?id=eq.' + data.id, {
-    method: 'PATCH', body: JSON.stringify({ status_conta: 'ATIVO' }),
+    method: 'PATCH', body: JSON.stringify({ tipo, status_conta: 'ATIVO' }),
   })
   if (!approval.ok) throw new Error('Falha ao ativar fixture E2E: ' + await approval.text())
 

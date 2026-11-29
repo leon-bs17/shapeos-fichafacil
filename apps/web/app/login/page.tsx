@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { Suspense, useRef, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import LoginView from '@/davi/components/views/LoginView'
 import { createClient } from '@/lib/supabase/client'
 
@@ -25,6 +26,15 @@ async function autenticadorDoDispositivoDisponivel() {
 }
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={<p role="status">Carregando acesso…</p>}>
+      <LoginContent />
+    </Suspense>
+  )
+}
+
+function LoginContent() {
+  const initialRole = useSearchParams().get('perfil') === 'aluno' ? 'aluno' : 'personal'
   const [erro, setErro] = useState<string | null>(null)
   const entrandoRef = useRef(false)
 
@@ -176,5 +186,5 @@ export default function LoginPage() {
     await redirecionarPorPerfil(supabase, user.id)
   }
 
-  return <LoginView onEnter={entrar} onBiometric={entrarComBiometria} error={erro} />
+  return <LoginView key={initialRole} initialRole={initialRole} onEnter={entrar} onBiometric={entrarComBiometria} error={erro} />
 }

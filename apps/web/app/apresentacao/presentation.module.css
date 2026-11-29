@@ -560,6 +560,12 @@
   padding: 0;
   margin: 24px 0 30px;
 }
+.audiences ul:has(+ .studentAccess) {
+  margin-bottom: 14px;
+}
+.audiences .studentAccess {
+  margin-bottom: 18px;
+}
 .audiences li {
   display: flex;
   align-items: flex-start;
