@@ -3,9 +3,9 @@
 import { NotificationBell } from '@/components/layout/notification-bell'
 import { ThemeToggle } from '@/components/layout/theme-toggle'
 import type { ReactNode } from 'react'
-import { Megaphone, CalendarDays, Dumbbell, FileText, Library, Users, LayoutGrid, CircleUserRound, LifeBuoy, type LucideIcon } from 'lucide-react'
+import { Megaphone, CalendarDays, CreditCard, Dumbbell, FileText, Library, Users, LayoutGrid, CircleUserRound, LifeBuoy, type LucideIcon } from 'lucide-react'
 
-const icons = { ajuda: LifeBuoy, comunicados: Megaphone, agenda: CalendarDays, alunos: Users, treinos: Dumbbell, biblioteca: Library, relatorios: FileText, visao: LayoutGrid, conta: CircleUserRound, LifeBuoy }
+const icons = { ajuda: LifeBuoy, comunicados: Megaphone, agenda: CalendarDays, alunos: Users, treinos: Dumbbell, biblioteca: Library, relatorios: FileText, visao: LayoutGrid, conta: CircleUserRound, planos: CreditCard, LifeBuoy }
 
 export function PersonalPageHeader({ title, description, icon, actions, showNotifications = true }: {
   title: string
@@ -22,7 +22,7 @@ export function PersonalPageHeader({ title, description, icon, actions, showNoti
 }
 
 /** Shared presentation only: all queries, form state and mutations stay in their pages. */
-export function PersonalWorkspace({ children, page, className }: { children: ReactNode; className?: string; page: 'ajuda' | 'aluno' | 'comunicados' | 'agenda' | 'alunos' | 'treinos' | 'biblioteca' | 'relatorios' | 'mys' }) {
+export function PersonalWorkspace({ children, page, className }: { children: ReactNode; className?: string; page: 'ajuda' | 'aluno' | 'comunicados' | 'agenda' | 'alunos' | 'treinos' | 'biblioteca' | 'relatorios' | 'mys' | 'planos' }) {
   return <div className={`personal-content ${className ?? ''}`} data-personal-content={page}>
     {children}
     <style jsx global>{`

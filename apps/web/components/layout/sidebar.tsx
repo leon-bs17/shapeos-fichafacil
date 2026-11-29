@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
-import { Megaphone, CalendarDays, ChevronLeft, ChevronRight, CircleUserRound, Dumbbell, FileText, LayoutGrid, Library, LifeBuoy, MessageCircle, LogOut, Users, X } from 'lucide-react'
+import { Megaphone, CalendarDays, ChevronLeft, ChevronRight, CircleUserRound, CreditCard, Dumbbell, FileText, LayoutGrid, Library, LifeBuoy, MessageCircle, LogOut, Users, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import Logo from '@/davi/components/Logo'
 
@@ -23,6 +23,7 @@ const GROUPS = [
   ] },
   { label: 'Conta', items: [
     { href: '/conta', label: 'Minha conta', icon: CircleUserRound },
+    { href: '/conta/planos', label: 'Planos', icon: CreditCard },
     { href: '/ajuda', label: 'Ajuda e suporte', icon: LifeBuoy },
   ] },
 ]
@@ -99,7 +100,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onClose }: Props) {
         {GROUPS.map(group => <div className="personal-menu-group" key={group.label}>
           {!compact && <p className="personal-menu-group-label">{group.label}</p>}
           {group.items.map(({ href, label, icon: Icon }) => {
-            const active = href === '/' ? pathname === href : pathname === href || pathname.startsWith(href + '/')
+            const active = pathname === href || (href !== '/' && href !== '/conta' && pathname.startsWith(href + '/'))
             return <Link href={href} key={href} className="personal-menu-row" aria-label={label} aria-current={active ? 'page' : undefined} data-shapeos-tooltip={compact ? label : undefined} onClick={mobile ? onClose : undefined}>
               <Icon size={18} strokeWidth={1.75} aria-hidden="true" />{!compact && <span>{label}</span>}
             </Link>

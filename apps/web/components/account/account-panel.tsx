@@ -1,8 +1,9 @@
 'use client'
 
 import { useRef, useState, type FormEvent } from 'react'
+import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
-import { CheckCircle2, Dumbbell, Eye, EyeOff, KeyRound, UserRound } from 'lucide-react'
+import { CheckCircle2, CreditCard, Dumbbell, Eye, EyeOff, KeyRound, UserRound } from 'lucide-react'
 import { PersonalPageHeader } from '@/components/layout/personal-workspace'
 import { PersonalBannerArt } from '@/components/layout/personal-banner-art'
 import { ShapeosBanner } from '@/components/layout/shapeos-banner'
@@ -78,7 +79,11 @@ export function AccountPanel({ student = false, embedded = false }: { student?: 
 
   return <>
     <div className="personal-overview personal-account">
-      {!embedded && <PersonalPageHeader icon="conta" title="Minha conta" description="Consulte seus dados e gerencie sua senha de acesso." />}
+      {!embedded && <PersonalPageHeader icon="conta" title="Minha conta" description="Consulte seus dados e gerencie sua senha de acesso." actions={student ? undefined : (
+        <Link href="/conta/planos" className="personal-text-link">
+          <CreditCard size={16} aria-hidden="true" /> Ver meu plano
+        </Link>
+      )} />}
       <ShapeosBanner
         titleId="personal-account-banner"
         eyebrow={student ? 'Minha conta' : 'Conta do Personal'}

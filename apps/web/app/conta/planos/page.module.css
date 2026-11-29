@@ -1,0 +1,176 @@
+.page {
+  --plans-tint: color-mix(in srgb, var(--p-brand) 7%, var(--p-panel));
+  --plans-line: color-mix(in srgb, var(--p-line) 70%, transparent);
+  --plans-accent: color-mix(in srgb, var(--p-brand) 65%, var(--p-ink));
+}
+
+.overview,
+.card {
+  border: 1px solid var(--plans-line);
+  border-radius: 16px;
+  background: var(--p-panel);
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.overview > div {
+  padding: clamp(16px, 2.5vw, 26px);
+}
+
+.overview > div + div {
+  border-inline-start: 1px solid var(--plans-line);
+}
+
+.overview .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--plans-accent);
+  font-weight: 600;
+  margin: 0 0 7px;
+}
+
+.overview h2,
+.overview .total {
+  color: var(--p-ink);
+  font-size: clamp(21px, 2.4vw, 29px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  margin: 0 0 6px;
+}
+
+.overview p,
+.offers > header p {
+  margin: 0;
+  color: var(--p-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.overview a {
+  margin-inline-start: -9px;
+}
+
+.offers {
+  display: grid;
+  gap: 14px;
+}
+
+.offers > header h2 {
+  margin: 0 0 5px;
+  font-size: 17px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(16px, 2vw, 24px);
+}
+
+.card[data-recommended="true"] {
+  background: var(--plans-tint);
+  border-color: color-mix(in srgb, var(--p-brand) 24%, var(--p-line));
+}
+
+.card header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.card header h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.badge {
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--p-brand) 12%, var(--p-panel));
+  color: var(--plans-accent);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 12px 0 3px;
+  color: var(--p-muted);
+  font-size: 12px;
+}
+
+.price strong {
+  color: var(--p-ink);
+  font-size: clamp(25px, 2.4vw, 34px);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.capacity,
+.availability {
+  color: var(--p-muted);
+  font-size: 12px;
+  margin: 0;
+}
+
+.capacity {
+  color: var(--plans-accent);
+  font-weight: 600;
+}
+
+.card ul {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 17px 0;
+}
+
+.card li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.card li svg {
+  margin-top: 1px;
+  flex-shrink: 0;
+  color: var(--plans-accent);
+}
+
+.availability {
+  margin-top: auto;
+  border-top: 1px solid var(--plans-line);
+  padding-top: 12px;
+}
+
+@media (max-width: 720px) {
+  .overview,
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .overview > div + div {
+    border-inline-start: 0;
+    border-top: 1px solid var(--plans-line);
+  }
+}

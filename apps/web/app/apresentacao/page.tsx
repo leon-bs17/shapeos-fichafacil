@@ -17,6 +17,7 @@ import {
   RotatingWord,
   MotionToggle,
 } from "./presentation-motion";
+import { personalPlans } from "@/lib/personal-plans";
 import s from "./presentation.module.css";
 
 export const metadata: Metadata = {
@@ -55,46 +56,6 @@ const resources = [
     label: "EVOLUÇÃO COM CONTEXTO",
     detail:
       "Visualize frequência, volume e evolução das cargas. Reúna avaliações e medidas para acompanhar o progresso e fundamentar os próximos ajustes.",
-  },
-];
-
-const plans = [
-  {
-    name: "Gratuito",
-    price: "0",
-    capacity: "1 aluno ativo após o teste",
-    features: [
-      "Até 5 alunos durante o teste",
-      "Fichas, agenda e histórico de treino",
-      "Primeiro treino guiado",
-      "Retorno rápido do aluno",
-    ],
-    action: "Começar grátis",
-  },
-  {
-    name: "Pro",
-    price: "19,90",
-    capacity: "Até 20 alunos ativos",
-    features: [
-      "Tudo do Gratuito",
-      "Modelos de ficha reutilizáveis",
-      "Avaliações e relatórios de evolução",
-      "Revisão da semana em um só lugar",
-    ],
-    action: "Criar conta de personal",
-    recommended: true,
-  },
-  {
-    name: "Performance",
-    price: "29,90",
-    capacity: "Até 50 alunos ativos",
-    features: [
-      "Tudo do Pro",
-      "Evolução de até 90 dias",
-      "Prioridades da carteira com Mys",
-      "Relatório mensal compartilhável",
-    ],
-    action: "Criar conta de personal",
   },
 ];
 
@@ -431,7 +392,7 @@ export default function ApresentacaoPage() {
             <p>Você escolhe o plano. Seus alunos usam o ShapeOS de graça.</p>
           </div>
           <div className={s.planGrid} data-reveal>
-            {plans.map(({ name, price, capacity, features, action, recommended }) => (
+            {personalPlans.map(({ name, price, capacity, features, action, recommended }) => (
               <article
                 key={name}
                 className={recommended ? `${s.plan} ${s.planFeatured}` : s.plan}
