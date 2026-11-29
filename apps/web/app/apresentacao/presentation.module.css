@@ -627,6 +627,178 @@
   color: var(--muted);
   max-width: 290px;
 }
+.pricing {
+  --pricing-accent: #376c50;
+  --pricing-featured: #e2eddd;
+  --pricing-pill: #d4eca7;
+  --pricing-pill-hover: #e2f4ba;
+  --pricing-pill-ink: #1b3020;
+  max-width: 1500px;
+  margin: auto;
+  padding: clamp(58px, 7vw, 100px) clamp(16px, 3.5vw, 52px);
+}
+:global(.dark) .pricing {
+  --pricing-accent: #c5e49b;
+  --pricing-featured: #1b352c;
+}
+.pricingIntro > .eyebrow {
+  color: var(--pricing-accent);
+}
+.pricingIntro h2 {
+  font-size: clamp(38px, 5.1vw, 78px);
+  font-weight: 400;
+  letter-spacing: -0.065em;
+  line-height: 1.08;
+  margin: 19px 0 14px;
+}
+.pricingIntro h2 em {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  color: var(--pricing-accent);
+}
+.pricingIntro p {
+  color: var(--muted);
+  font-size: clamp(14px, 1.5vw, 18px);
+  line-height: 1.65;
+  margin: 0;
+}
+.planGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: clamp(24px, 3.5vw, 42px);
+}
+.plan {
+  background: var(--panel);
+  border-radius: 24px;
+  padding: clamp(20px, 2.5vw, 36px);
+  display: flex;
+  flex-direction: column;
+}
+.planFeatured {
+  background: radial-gradient(ellipse at top left, color-mix(in srgb, var(--pricing-pill) 12%, transparent), transparent 75%),
+    var(--pricing-featured);
+}
+.planLabel {
+  min-height: 25px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: flex-start;
+}
+.planBadge {
+  border-radius: 99px;
+  background: var(--pricing-pill);
+  color: var(--pricing-pill-ink);
+  padding: 5px 10px;
+  font: 11px/1.3 ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.plan h3 {
+  margin: 0 0 10px;
+  font-size: clamp(22px, 2.3vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+.planPrice {
+  margin: 0;
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  line-height: 1.1;
+}
+.planPrice strong {
+  font-size: clamp(30px, 3.2vw, 51px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.055em;
+}
+.planPrice span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.planCapacity {
+  margin: 14px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pricing-accent);
+}
+.plan ul {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 23px 0 28px;
+}
+.plan li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.plan li svg {
+  color: var(--pricing-accent);
+  margin-top: 1px;
+}
+.planAction {
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: 100px;
+  color: var(--ink);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  min-height: 44px;
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.planAction:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 36%, transparent);
+}
+.planFeatured .planAction {
+  border-color: transparent;
+  background: var(--pricing-pill);
+  color: var(--pricing-pill-ink);
+}
+.planFeatured .planAction:hover {
+  background: var(--pricing-pill-hover);
+}
+.pricingNote {
+  text-align: center;
+  color: var(--muted);
+  margin: 24px auto 0;
+}
+.pricingNote p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.pricingNote p + p {
+  margin-top: 4px;
+  font-size: 12px;
+}
+@media (max-width: 830px) {
+  .planGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .planLabel:empty {
+    display: none;
+  }
+  .planPrice strong {
+    font-size: 36px;
+  }
+}
 .cta {
   position: relative;
   isolation: isolate;

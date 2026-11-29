@@ -58,6 +58,46 @@ const resources = [
   },
 ];
 
+const plans = [
+  {
+    name: "Gratuito",
+    price: "0",
+    capacity: "1 aluno ativo após o teste",
+    features: [
+      "Até 5 alunos durante o teste",
+      "Fichas, agenda e histórico de treino",
+      "Primeiro treino guiado",
+      "Retorno rápido do aluno",
+    ],
+    action: "Começar grátis",
+  },
+  {
+    name: "Pro",
+    price: "19,90",
+    capacity: "Até 20 alunos ativos",
+    features: [
+      "Tudo do Gratuito",
+      "Modelos de ficha reutilizáveis",
+      "Avaliações e relatórios de evolução",
+      "Revisão da semana em um só lugar",
+    ],
+    action: "Criar conta de personal",
+    recommended: true,
+  },
+  {
+    name: "Performance",
+    price: "29,90",
+    capacity: "Até 50 alunos ativos",
+    features: [
+      "Tudo do Pro",
+      "Evolução de até 90 dias",
+      "Prioridades da carteira com Mys",
+      "Relatório mensal compartilhável",
+    ],
+    action: "Criar conta de personal",
+  },
+];
+
 export default function ApresentacaoPage() {
   return (
     <LandingMotion className={s.page}>
@@ -109,6 +149,7 @@ export default function ApresentacaoPage() {
               <a href="#visao">A visão</a>
               <a href="#recursos">Recursos</a>
               <a href="#conexao">Para você</a>
+              <a href="#planos">Planos</a>
               <Link href="/login" className={s.navCta}>
                 Entrar <ArrowUpRight size={16} />
               </Link>
@@ -121,6 +162,7 @@ export default function ApresentacaoPage() {
                 <a href="#visao">A visão</a>
                 <a href="#recursos">Recursos</a>
                 <a href="#conexao">Para você</a>
+                <a href="#planos">Planos</a>
                 <Link href="/login">
                   Entrar <ArrowUpRight size={16} />
                 </Link>
@@ -379,6 +421,49 @@ export default function ApresentacaoPage() {
           </div>
         </section>
 
+        <section className={s.pricing} id="planos" aria-labelledby="pricing-title">
+          <div className={s.pricingIntro} data-reveal>
+            <span className={s.eyebrow}>04 / PLANOS PARA PERSONAIS</span>
+            <h2 id="pricing-title">
+              Seu método. <em>Seu plano.</em>
+            </h2>
+            <p>Você escolhe o plano. Seus alunos usam o ShapeOS de graça.</p>
+          </div>
+          <div className={s.planGrid} data-reveal>
+            {plans.map(({ name, price, capacity, features, action, recommended }) => (
+              <article
+                key={name}
+                className={recommended ? `${s.plan} ${s.planFeatured}` : s.plan}
+                aria-label={name}
+              >
+                <div className={s.planLabel}>
+                  {recommended && <span className={s.planBadge}>Recomendado</span>}
+                </div>
+                <h3>{name}</h3>
+                <p className={s.planPrice}>
+                  <strong>R$ {price}</strong> {price !== "0" && <span>/ mês</span>}
+                </p>
+                <p className={s.planCapacity}>{capacity}</p>
+                <ul>
+                  {features.map((feature) => (
+                    <li key={feature}>
+                      <Check size={17} aria-hidden="true" />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/cadastro" className={s.planAction} aria-label={`${action} · ${name}`}>
+                  {action} <ArrowUpRight size={17} aria-hidden="true" />
+                </Link>
+              </article>
+            ))}
+          </div>
+          <div className={s.pricingNote} data-reveal>
+            <p>10 dias de Pro grátis, sem cartão. Depois, continue com 1 aluno ativo sem pagar.</p>
+            <p>Planos e período de teste em breve.</p>
+          </div>
+        </section>
+
         <section className={s.cta} aria-labelledby="cta-title">
           <div className={s.ctaGlow} aria-hidden="true" />
           <span className={s.eyebrow}>SEU PRÓXIMO PASSO COMEÇA AQUI</span>
@@ -412,6 +497,7 @@ export default function ApresentacaoPage() {
           </div>
           <nav aria-label="Links do rodapé">
             <a href="#recursos">Recursos</a>
+            <a href="#planos">Planos</a>
             <Link href="/cadastro">Sou personal</Link>
             <Link href="/cadastro/aluno">Sou aluno</Link>
             <Link href="/login">Entrar na plataforma</Link>
