@@ -15,14 +15,18 @@
   background: var(--p-panel);
 }
 
+.overview,
+.card {
+  --plans-line: color-mix(in srgb, var(--p-line) 70%, transparent);
+}
+
 .overview {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  background: var(--plans-tint);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 }
 
 .overview > div {
-  padding: clamp(13px, 2vw, 21px);
+  padding: clamp(16px, 2.5vw, 26px);
 }
 
 .overview > div + div {
@@ -50,7 +54,7 @@
 }
 
 .overview p,
-.launchNote {
+.offers > header p {
   margin: 0;
   color: var(--p-muted);
   font-size: 13px;
@@ -67,9 +71,8 @@
 }
 
 .offers > header h2 {
-  margin: 0;
-  font-size: clamp(18px, 2vw, 22px);
-  letter-spacing: -.02em;
+  margin: 0 0 5px;
+  font-size: 17px;
 }
 
 .grid {
@@ -82,12 +85,11 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  min-height: 216px;
-  padding: clamp(16px, 2.2vw, 26px);
+  padding: clamp(16px, 2vw, 24px);
 }
 
 .card[data-recommended="true"] {
-  background: color-mix(in srgb, var(--p-brand) 11%, var(--p-panel));
+  background: var(--plans-tint);
   border-color: color-mix(in srgb, var(--p-brand) 18%, var(--plans-line));
 }
 
@@ -113,10 +115,11 @@
 }
 
 .price {
-  display: grid;
-  justify-items: start;
-  gap: 2px;
-  margin: 15px 0 8px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 12px 0 3px;
   color: var(--p-muted);
   font-size: 12px;
 }
@@ -127,19 +130,17 @@
   font-weight: 650;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
-  line-height: 1.13;
-  white-space: nowrap;
+}
+
+.capacity {
+  color: var(--p-muted);
+  font-size: 12px;
+  margin: 0;
 }
 
 .capacity {
   color: var(--plans-accent);
-  font-size: 12px;
-  margin: 0;
   font-weight: 600;
-}
-
-.card .capacity {
-  margin-bottom: 16px;
 }
 
 .checklist {
@@ -164,8 +165,7 @@
   color: var(--plans-accent);
 }
 
-.planAction,
-.primaryAction {
+.planAction {
   margin-top: auto;
   display: flex;
   align-items: center;
@@ -189,19 +189,27 @@
   outline-offset: 3px;
 }
 
-.card[data-recommended="true"] .planAction,
-.primaryAction {
-  background: var(--plans-action);
-  color: #08201b;
+.card[data-recommended="true"] .planAction {
+  background: color-mix(in srgb, var(--p-brand) 15%, var(--p-panel));
+  color: var(--plans-accent);
 }
 
-.card[data-recommended="true"] .planAction:hover,
-.primaryAction:hover:not(:disabled) {
-  background: var(--plans-action-hover);
+.card[data-recommended="true"] .planAction:hover {
+  background: color-mix(in srgb, var(--p-brand) 22%, var(--p-panel));
 }
 
 .primaryAction {
+  display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: #08201b;
+  background: var(--plans-action);
+  font-size: 13px;
+  font-weight: 600;
   width: 100%;
   line-height: 1.35;
 }
@@ -214,6 +222,10 @@
 .primaryAction:disabled {
   opacity: .55;
   cursor: wait;
+}
+
+.primaryAction:hover:not(:disabled) {
+  background: var(--plans-action-hover);
 }
 
 .paymentLayout {
