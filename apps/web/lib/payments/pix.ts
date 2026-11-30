@@ -50,10 +50,14 @@ export function billingDatabase() {
   })
 }
 
+export function pixDemoEnabledFor(personalId: string) {
+  return personalId === demoPersonal && process.env.SHAPEOS_PIX_DEMO_ENABLED === 'true'
+}
+
 export function pixAvailable(plan: PixPlan, personalId: string) {
   if (!process.env.MERCADO_PAGO_ACCESS_TOKEN || !process.env.SUPABASE_SERVICE_ROLE_KEY || !process.env.MERCADO_PAGO_WEBHOOK_SECRET) return false
   return plan === 'demo'
-    ? personalId === demoPersonal && process.env.SHAPEOS_PIX_DEMO_ENABLED === 'true'
+    ? pixDemoEnabledFor(personalId)
     : process.env.SHAPEOS_PIX_ENABLED === 'true'
 }
 

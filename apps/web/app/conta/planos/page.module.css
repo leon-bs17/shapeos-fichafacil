@@ -354,3 +354,69 @@
   margin-block-start: 6px;
   text-overflow: ellipsis;
 }
+
+.plansNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.plansNav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  color: var(--p-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.plansNav a:hover,
+.plansNav a[aria-current="page"] {
+  color: var(--plans-accent);
+  background: var(--plans-tint);
+}
+
+.plansNav a:focus-visible {
+  outline: 2px solid var(--p-brand);
+  outline-offset: 2px;
+}
+
+.demoLayout {
+  display: grid;
+  width: min(100%, 680px);
+  margin-inline: auto;
+  gap: 14px;
+}
+
+.demoSummary {
+  padding: clamp(16px, 2.5vw, 26px);
+  border: 1px solid var(--plans-line);
+  border-radius: 16px;
+  background: var(--plans-tint);
+}
+
+.demoSummary h2,
+.demoSummary p {
+  margin: 0;
+}
+
+.demoSummary h2 {
+  font-size: 16px;
+  color: var(--p-ink);
+}
+
+.demoSummary .demoPrice {
+  margin: 8px 0 5px;
+  color: var(--p-ink);
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+
+.demoSummary p:last-child {
+  font-size: 13px;
+  color: var(--p-muted);
+}

@@ -6,9 +6,9 @@ import { PersonalPageHeader, PersonalWorkspace } from '@/components/layout/perso
 import { PersonalBannerArt } from '@/components/layout/personal-banner-art'
 import { ShapeosBanner } from '@/components/layout/shapeos-banner'
 import { personalPlans } from '@/lib/personal-plans'
-import { canRenewPix, currentPixAccess, demoPersonal, personalStudentLimit, pixAvailable, pixOffers } from '@/lib/payments/pix'
+import { canRenewPix, currentPixAccess, personalStudentLimit, pixAvailable, pixDemoEnabledFor, pixOffers } from '@/lib/payments/pix'
 import { requirePersonalAccount } from './personal-account'
-import { PixCheckout } from './pix-checkout'
+import { PlanNavigation } from './plan-navigation'
 import styles from './page.module.css'
 
 export const metadata: Metadata = { title: 'Planos do Personal · ShapeOS' }
@@ -25,7 +25,6 @@ export default async function PersonalPlansPage() {
   const expires = access?.access_until ? new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo',
   }).format(new Date(access.access_until)) : null
-  const canDemo = !access && !accessError && user.id === demoPersonal && pixAvailable('demo', user.id)
 
   return (
     <DashboardShell>
@@ -36,6 +35,7 @@ export default async function PersonalPlansPage() {
           description="Consulte seu acesso atual e compare os planos do ShapeOS."
           actions={<Link href="/conta" className="personal-command"><ArrowLeft size={16} aria-hidden="true" /> Minha conta</Link>}
         />
+        {pixDemoEnabledFor(user.id) && <PlanNavigation current="plans" />}
         <ShapeosBanner
           titleId="personal-plans-banner"
           eyebrow="Planos do Personal"
@@ -91,9 +91,6 @@ export default async function PersonalPlansPage() {
             })}
           </div>
         </section>
-        {canDemo && <div id="teste-pix">
-          <PixCheckout offers={[{ id: 'demo', label: pixOffers.demo.name, price: 'R$ 0,01' }]} renewal={false} />
-        </div>}
       </PersonalWorkspace>
     </DashboardShell>
   )

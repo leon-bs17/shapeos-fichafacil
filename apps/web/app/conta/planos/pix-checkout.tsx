@@ -101,7 +101,7 @@ export function PixCheckout({ offers, renewal }: { offers: Offer[]; renewal: boo
 
   const open = charge?.state === 'creating' || charge?.state === 'pending'
   const otherCharge = open && !offer
-  const otherChargeHref = charge?.plan === 'demo' ? '/conta/planos#teste-pix'
+  const otherChargeHref = charge?.plan === 'demo' ? '/conta/planos/teste-pix'
     : charge?.plan === 'pro' || charge?.plan === 'performance' ? '/conta/planos/' + charge.plan : '/conta/planos'
   const demo = offers.some(item => item.id === 'demo')
   const expiry = Date.parse(expiresAt ?? '')
