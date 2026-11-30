@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowUpRight, CircleCheck, FlaskConical } from 'lucide-react'
+import { ArrowUpRight, CircleCheck } from 'lucide-react'
 import { DashboardShell } from '@/components/layout/dashboard-shell'
 import { PersonalPageHeader, PersonalWorkspace } from '@/components/layout/personal-workspace'
 import { currentPixAccess, pixAvailable, pixDemoEnabledFor, pixOffers } from '@/lib/payments/pix'
@@ -23,7 +23,7 @@ export default async function TestePixPage() {
   return (
     <DashboardShell>
       <PersonalWorkspace page="planos" className={styles.page}>
-        <PersonalPageHeader icon={FlaskConical} title="Teste Pix" description="Demonstração de pagamento da conta Personal Teste." />
+        <PersonalPageHeader icon="planos" title="Teste Pix" description="Demonstração de pagamento da conta Personal Teste." />
         <PlanNavigation current="demo" />
 
         <div className={styles.demoLayout}>
