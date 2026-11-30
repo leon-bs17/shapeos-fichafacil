@@ -55,18 +55,19 @@ export default async function PlanCheckoutPage({ params }: { params: Promise<{ p
         <div className={styles.paymentLayout}>
           <section className={styles.paymentSummary} aria-labelledby="payment-summary">
             <header className={styles.summaryHeading}>
-              <h2 id="payment-summary">Resumo do plano</h2>
-              <p>{plan.name}</p>
+              <div>
+                <h2 id="payment-summary">{plan.name}</h2>
+                {paid && <p>30 dias de acesso · Renovação manual por Pix</p>}
+              </div>
+              <p className={styles.summaryAmount}>{price}</p>
             </header>
-            <dl className={styles.summaryDetails}>
-              <div><dt>{paid ? 'Valor por período' : 'Valor'}</dt><dd>{price}</dd></div>
-              {paid && <><div><dt>Duração</dt><dd>30 dias</dd></div>
-                <div><dt>Renovação</dt><dd>Manual por Pix</dd></div></>}
-            </dl>
-            <p className={styles.capacity}>{plan.capacity}</p>
-            <ul className={styles.checklist}>
-              {plan.features.map(feature => <li key={feature}><Check size={15} aria-hidden="true" />{feature}</li>)}
-            </ul>
+            <details className={styles.planBenefits} open={!paid}>
+              <summary>Benefícios e limites</summary>
+              <p className={styles.capacity}>{plan.capacity}</p>
+              <ul className={styles.checklist}>
+                {plan.features.map(feature => <li key={feature}><Check size={15} aria-hidden="true" />{feature}</li>)}
+              </ul>
+            </details>
           </section>
           <div className={styles.paymentMain}>
             {paid && canPay ? <PixCheckout offers={[{ id: plano, label: plan.name, price }]} renewal={renewal} /> : (

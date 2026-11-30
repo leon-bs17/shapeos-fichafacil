@@ -1,7 +1,10 @@
 .page {
   --plans-tint: color-mix(in srgb, var(--p-brand) 7%, var(--p-panel));
-  --plans-line: color-mix(in srgb, var(--p-line) 70%, transparent);
+  --plans-line: color-mix(in srgb, var(--p-line) 55%, transparent);
   --plans-accent: color-mix(in srgb, var(--p-brand) 65%, var(--p-ink));
+  --plans-action: color-mix(in srgb, var(--p-brand) 79%, white);
+  --plans-action-hover: color-mix(in srgb, var(--p-brand) 65%, white);
+  container: plans / inline-size;
 }
 
 .overview,
@@ -14,11 +17,12 @@
 
 .overview {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  background: var(--plans-tint);
 }
 
 .overview > div {
-  padding: clamp(16px, 2.5vw, 26px);
+  padding: clamp(13px, 2vw, 21px);
 }
 
 .overview > div + div {
@@ -46,7 +50,7 @@
 }
 
 .overview p,
-.offers > header p {
+.launchNote {
   margin: 0;
   color: var(--p-muted);
   font-size: 13px;
@@ -63,8 +67,9 @@
 }
 
 .offers > header h2 {
-  margin: 0 0 5px;
-  font-size: 17px;
+  margin: 0;
+  font-size: clamp(18px, 2vw, 22px);
+  letter-spacing: -.02em;
 }
 
 .grid {
@@ -77,11 +82,12 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding: clamp(16px, 2vw, 24px);
+  min-height: 216px;
+  padding: clamp(16px, 2.2vw, 26px);
 }
 
 .card[data-recommended="true"] {
-  background: var(--plans-tint);
+  background: color-mix(in srgb, var(--p-brand) 11%, var(--p-panel));
   border-color: color-mix(in srgb, var(--p-brand) 18%, var(--plans-line));
 }
 
@@ -107,11 +113,10 @@
 }
 
 .price {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin: 12px 0 3px;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  margin: 15px 0 8px;
   color: var(--p-muted);
   font-size: 12px;
 }
@@ -122,17 +127,19 @@
   font-weight: 650;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
-}
-
-.capacity {
-  color: var(--p-muted);
-  font-size: 12px;
-  margin: 0;
+  line-height: 1.13;
+  white-space: nowrap;
 }
 
 .capacity {
   color: var(--plans-accent);
+  font-size: 12px;
+  margin: 0;
   font-weight: 600;
+}
+
+.card .capacity {
+  margin-bottom: 16px;
 }
 
 .checklist {
@@ -157,7 +164,8 @@
   color: var(--plans-accent);
 }
 
-.planAction {
+.planAction,
+.primaryAction {
   margin-top: auto;
   display: flex;
   align-items: center;
@@ -181,20 +189,38 @@
   outline-offset: 3px;
 }
 
-.card[data-recommended="true"] .planAction {
-  background: color-mix(in srgb, var(--p-brand) 15%, var(--p-panel));
-  color: var(--plans-accent);
+.card[data-recommended="true"] .planAction,
+.primaryAction {
+  background: var(--plans-action);
+  color: #08201b;
 }
 
-.card[data-recommended="true"] .planAction:hover {
-  background: color-mix(in srgb, var(--p-brand) 22%, var(--p-panel));
+.card[data-recommended="true"] .planAction:hover,
+.primaryAction:hover:not(:disabled) {
+  background: var(--plans-action-hover);
+}
+
+.primaryAction {
+  justify-content: center;
+  width: 100%;
+  line-height: 1.35;
+}
+
+.primaryAction:focus-visible {
+  outline: 2px solid var(--p-brand);
+  outline-offset: 3px;
+}
+
+.primaryAction:disabled {
+  opacity: .55;
+  cursor: wait;
 }
 
 .paymentLayout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-  align-items: start;
-  gap: 16px;
+  width: min(100%, 680px);
+  margin-inline: auto;
+  gap: 14px;
 }
 
 .paymentSummary {
@@ -202,47 +228,48 @@
   padding: clamp(16px, 2.5vw, 26px);
 }
 
-.summaryHeading h2 {
-  margin: 0 0 5px;
-  color: var(--p-muted);
-  font-size: 13px;
-  font-weight: 500;
+.summaryHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin-bottom: 16px;
 }
 
-.summaryHeading p {
+.summaryHeading h2,
+.summaryHeading .summaryAmount {
   margin: 0;
   color: var(--p-ink);
-  font-size: clamp(21px, 2.8vw, 29px);
+  font-size: clamp(20px, 2.1vw, 27px);
   font-weight: 650;
   letter-spacing: -0.04em;
 }
 
-.summaryDetails {
-  margin: 16px 0;
+.summaryHeading .summaryAmount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.summaryDetails > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 5px 16px;
-  padding: 7px 0;
-  font-size: 13px;
-}
-
-.summaryDetails dt {
+.summaryHeading p {
+  margin: 3px 0 0;
   color: var(--p-muted);
-}
-
-.summaryDetails dd {
-  margin: 0;
-  color: var(--p-ink);
-  font-weight: 600;
+  font-size: 13px;
 }
 
 .paymentSummary .checklist {
   margin-block-end: 0;
+}
+
+.planBenefits summary {
+  width: fit-content;
+  color: var(--p-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.planBenefits[open] summary {
+  margin-block-end: 12px;
 }
 
 .paymentMain {
@@ -274,10 +301,9 @@
   font-size: 14px;
 }
 
-@media (max-width: 720px) {
+@container plans (max-width: 620px) {
   .overview,
-  .grid,
-  .paymentLayout {
+  .grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -324,21 +350,81 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  width: 100%;
+}
+
+.pending {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.checkout .statusChip {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  width: fit-content;
+  padding: 6px 11px;
+  border-radius: 12px;
+  color: var(--p-ink);
+  background: color-mix(in srgb, var(--p-ink) 7%, var(--p-panel));
+  font-weight: 600;
+}
+
+.statusChip > span {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.statusChip[data-tone="pending"] > span {
+  color: light-dark(#8d6810, #eac05a);
+}
+
+.statusChip[data-tone="closed"] > span {
+  color: var(--p-danger);
+}
+
+.statusChip[data-tone="confirmed"] svg {
+  color: var(--plans-accent);
+}
+
+.expiration strong {
+  color: var(--p-ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .qr {
   border-radius: 12px;
   padding: 8px;
   background: #fff;
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
 }
 
 .pixCode {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-  width: min(100%, 420px);
+  width: 100%;
+  min-width: 0;
+  color: var(--p-muted);
+  font-size: 13px;
+}
+
+.pixCode summary {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 5px 7px;
+  cursor: pointer;
 }
 
 .pixCode input {
   width: 100%;
+  min-width: 0;
+  margin-block-start: 6px;
+  text-overflow: ellipsis;
 }
