@@ -32,8 +32,9 @@ export async function POST(request: Request) {
       p_personal: personal.id, p_plan: plan, p_cents: pixOffers[plan].cents, p_email: personal.email,
     })
     if (dbError) throw dbError
-    if (!data?.id) return error('Seu plano pago ainda está ativo.', 409)
+    if (!data?.id) return error('O plano atual pode ser renovado nos últimos 7 dias de acesso.', 409)
     let charge = data as PixCharge
+    if (charge.plan !== plan) return error('Já existe uma cobrança Pix em aberto para outro plano.', 409)
     if (charge.provider_id) {
       charge = await syncPix(db, charge, await getProviderPix(charge.provider_id))
     } else {

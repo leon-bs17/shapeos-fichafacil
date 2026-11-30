@@ -33,6 +33,7 @@ export function StudentInvitations({ studentId }: { studentId: string }) {
     inFlight.current = true; setBusy(id); setError(''); setMessage('')
     try {
       const { error } = await createClient().rpc('responder_convite_aluno', { p_convite_id: id, p_aceitar: accept })
+      if (error?.code === 'P2001') throw new Error('Seu personal atingiu o limite de alunos ativos. Fale com ele antes de tentar novamente.')
       if (error) throw new Error('Não foi possível responder. O convite pode ter expirado; atualize a lista e tente novamente.')
       setMessage(accept ? 'Convite aceito. Seu vínculo com o personal foi ativado.' : 'Convite recusado. Nenhum vínculo foi criado.')
       await Promise.all([

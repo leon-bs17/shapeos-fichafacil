@@ -3,6 +3,8 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 
 export const demoPersonal = 'f0291878-1c10-4fc8-b4cb-4a2db7a717e8'
+const dayMs = 86_400_000
+const renewalWindowMs = 7 * dayMs
 export const pixOffers = {
   pro: { cents: 1990, name: 'Pro' },
   performance: { cents: 2990, name: 'Performance' },
@@ -19,6 +21,7 @@ export type PixCharge = {
   state: 'creating' | 'pending' | 'approved' | 'closed' | 'reversed'
   provider_id: string | null
   access_until: string | null
+  renew_access_from: string | null
   expires_at: string
   qr_code: string | null
   qr_image: string | null
@@ -54,13 +57,36 @@ export function pixAvailable(plan: PixPlan, personalId: string) {
     : process.env.SHAPEOS_PIX_ENABLED === 'true'
 }
 
+export function canRenewPix(plan: PixPlan, accessUntil: string | null, now = Date.now()) {
+  if (plan === 'demo' || !accessUntil) return false
+  const remaining = Date.parse(accessUntil) - now
+  return remaining > 0 && remaining <= renewalWindowMs
+}
+
 export async function currentPixAccess(personalId: string) {
   const db = billingDatabase()
   if (!db) return { access: null, error: false }
-  const { data, error } = await db.from('personal_pix_payments').select('plan,access_until')
+  const { data, error } = await db.from('personal_pix_payments').select('id,plan,access_until')
     .eq('personal_id', personalId).eq('state', 'approved').gt('access_until', new Date().toISOString())
     .order('access_until', { ascending: false }).limit(1).maybeSingle()
-  return { access: data as Pick<PixCharge, 'plan' | 'access_until'> | null, error: Boolean(error) }
+  return { access: data as Pick<PixCharge, 'id' | 'plan' | 'access_until'> | null, error: Boolean(error) }
+}
+
+export async function personalStudentLimit(personalId: string) {
+  const db = billingDatabase()
+  if (!db) return null
+  const { data, error } = await db.rpc('personal_student_limit', { p_personal: personalId })
+  return !error && typeof data === 'number' ? data : null
+}
+
+export async function personalPixConfirmation(personalId: string, chargeId: string) {
+  const db = billingDatabase()
+  if (!db) return null
+  const { data, error } = await db.from('personal_pix_payments')
+    .select('id,plan,amount_cents,provider_id,access_until')
+    .eq('id', chargeId).eq('personal_id', personalId).eq('state', 'approved').maybeSingle()
+  if (error) throw error
+  return data as Pick<PixCharge, 'id' | 'plan' | 'amount_cents' | 'provider_id' | 'access_until'> | null
 }
 
 export class PixProviderError extends Error {
@@ -115,6 +141,9 @@ export async function syncPix(db: NonNullable<ReturnType<typeof billingDatabase>
     : ['cancelled', 'rejected'].includes(payment.status) ? 'closed' : 'pending'
   const approvedAt = Date.parse(payment.date_approved ?? '')
   if (state === 'approved' && !Number.isFinite(approvedAt)) throw new Error('Data de aprovação indisponível.')
+  const renewalBase = Date.parse(charge.renew_access_from ?? '')
+  const accessStart = Number.isFinite(renewalBase) && charge.plan !== 'demo'
+    ? Math.max(approvedAt, renewalBase) : approvedAt
 
   const timestamp = new Date(updateTime).toISOString()
   const expiration = Date.parse(payment.date_of_expiration ?? '')
@@ -124,7 +153,7 @@ export async function syncPix(db: NonNullable<ReturnType<typeof billingDatabase>
     state,
     expires_at: Number.isFinite(expiration) ? new Date(expiration).toISOString() : charge.expires_at,
     access_until: state === 'approved'
-      ? new Date(approvedAt + (charge.plan === 'demo' ? 1 : 30) * 86400_000).toISOString() : null,
+      ? new Date(accessStart + (charge.plan === 'demo' ? 1 : 30) * dayMs).toISOString() : null,
     qr_code: state === 'pending' ? payment.point_of_interaction?.transaction_data?.qr_code ?? charge.qr_code : null,
     qr_image: state === 'pending' ? payment.point_of_interaction?.transaction_data?.qr_code_base64 ?? charge.qr_image : null,
   }).eq('id', charge.id).or('provider_id.is.null,provider_id.eq.' + providerId)

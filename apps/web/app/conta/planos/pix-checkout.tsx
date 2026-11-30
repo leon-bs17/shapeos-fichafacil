@@ -15,7 +15,7 @@ type Charge = {
   qrImage: string | null
 }
 
-export function PixCheckout({ offers }: { offers: Offer[] }) {
+export function PixCheckout({ offers, renewal }: { offers: Offer[]; renewal: boolean }) {
   const router = useRouter()
   const [charge, setCharge] = useState<Charge | null>(null)
   const [error, setError] = useState('')
@@ -82,10 +82,12 @@ export function PixCheckout({ offers }: { offers: Offer[] }) {
   const offer = offers.find(item => item.id === charge?.plan)
   return (
     <section className={styles.checkout} aria-labelledby="pix-title">
-      <h2 id="pix-title"><QrCode size={20} aria-hidden="true" /> Pagar com Pix</h2>
-      <p>O Pix é avulso. Pro e Performance dão acesso por 30 dias após a confirmação.</p>
+      <h2 id="pix-title"><QrCode size={20} aria-hidden="true" /> {renewal ? 'Renovar com Pix' : 'Pagar com Pix'}</h2>
+      {offers.some(item => item.id !== 'demo') && <p>{renewal
+        ? 'O pagamento acrescenta 30 dias ao plano atual. A renovação é manual.'
+        : 'Pro e Performance dão 30 dias de acesso após a confirmação. A renovação é manual.'}</p>}
       {!open && charge?.state !== 'approved' && <div className={styles.checkoutButtons}>
-        {offers.map(item => <button key={item.id} className="personal-command" type="button" disabled={busy || loading} onClick={() => void start(item.id)}>{item.label} · {item.price}</button>)}
+        {offers.map(item => <button key={item.id} className="personal-command" type="button" disabled={busy || loading} onClick={() => void start(item.id)}>{renewal ? 'Renovar ' : ''}{item.label} · {item.price}</button>)}
       </div>}
       {charge?.state === 'creating' && <button className="personal-command" type="button" disabled={busy} onClick={() => void start(charge.plan)}>Retomar geração do Pix</button>}
       {charge?.state === 'pending' && <>

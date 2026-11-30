@@ -7,7 +7,7 @@ import { PersonalPageHeader, PersonalWorkspace } from '@/components/layout/perso
 import { PersonalBannerArt } from '@/components/layout/personal-banner-art'
 import { ShapeosBanner } from '@/components/layout/shapeos-banner'
 import { personalPlans } from '@/lib/personal-plans'
-import { currentPixAccess, demoPersonal, pixAvailable, pixOffers } from '@/lib/payments/pix'
+import { canRenewPix, currentPixAccess, demoPersonal, personalStudentLimit, pixAvailable, pixOffers } from '@/lib/payments/pix'
 import { createClient } from '@/lib/supabase/server'
 import { PixCheckout } from './pix-checkout'
 import styles from './page.module.css'
@@ -26,10 +26,11 @@ export default async function PersonalPlansPage() {
   if (profile.tipo === 'ADMIN') redirect('/admin')
   if (profile.tipo !== 'PERSONAL') redirect('/login')
 
-  const [{ count: activeStudents, error: countError }, { access, error: accessError }] = await Promise.all([
+  const [{ count: activeStudents, error: countError }, { access, error: accessError }, studentLimit] = await Promise.all([
     db.from('personal_alunos').select('id', { count: 'exact', head: true })
       .eq('personal_id', user.id).eq('status', 'ATIVO'),
     currentPixAccess(user.id),
+    personalStudentLimit(user.id),
   ])
   const offers = (['pro', 'performance', 'demo'] as const)
     .filter(plan => pixAvailable(plan, user.id))
@@ -41,6 +42,8 @@ export default async function PersonalPlansPage() {
   const expires = access?.access_until ? new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo',
   }).format(new Date(access.access_until)) : null
+  const renewal = Boolean(access && canRenewPix(access.plan, access.access_until))
+  const checkoutOffers = access ? offers.filter(offer => renewal && offer.id === access.plan) : offers
 
   return (
     <DashboardShell>
@@ -64,12 +67,15 @@ export default async function PersonalPlansPage() {
             <p className={styles.eyebrow}><CreditCard size={16} aria-hidden="true" /> Plano atual</p>
             <h2 id="current-plan">{accessError ? 'Plano indisponível' : access ? pixOffers[access.plan].name : 'Acesso gratuito'}</h2>
             <p>{accessError ? 'Não foi possível consultar seu plano agora.' : expires ? 'Acesso válido até ' + expires + '.' : 'Sua conta está no plano gratuito.'}</p>
+            {access && access.plan !== 'demo' && <p>Renovação manual por Pix nos últimos 7 dias do período.</p>}
+            {access && <Link href={`/conta/planos/comprovante/${access.id}`} className="personal-text-link">Ver confirmação do pagamento <ArrowUpRight size={15} aria-hidden="true" /></Link>}
           </div>
           <div>
             <p className={styles.eyebrow}><Users size={16} aria-hidden="true" /> Alunos vinculados ativos</p>
             {countError || activeStudents === null
               ? <p>Não foi possível consultar o total agora.</p>
               : <p className={styles.total}>{activeStudents.toLocaleString('pt-BR')}</p>}
+            {studentLimit !== null && <p>Limite para novos vínculos: {studentLimit} {studentLimit === 1 ? 'aluno ativo' : 'alunos ativos'}.</p>}
             <Link href="/alunos" className="personal-text-link">Ver meus alunos <ArrowUpRight size={15} aria-hidden="true" /></Link>
           </div>
         </section>
@@ -77,7 +83,7 @@ export default async function PersonalPlansPage() {
         <section className={styles.offers} aria-labelledby="plan-comparison">
           <header>
             <h2 id="plan-comparison">Compare os planos</h2>
-            <p>Compare os valores e os benefícios. O teste de 10 dias e os limites de alunos são previstos para o lançamento.</p>
+            <p>Compare os valores e os benefícios.{studentLimit === null && ' Os limites de alunos estão previstos para o lançamento.'}</p>
           </header>
           <div className={styles.grid}>
             {personalPlans.map(plan => (
@@ -91,7 +97,7 @@ export default async function PersonalPlansPage() {
                 <ul>
                   {plan.features.map(feature => <li key={feature}><Check size={16} aria-hidden="true" />{feature}</li>)}
                 </ul>
-                <p className={styles.availability}>{plan.id === 'gratuito' ? 'Teste de 10 dias em breve' :
+                <p className={styles.availability}>{plan.id === 'gratuito' ? (studentLimit === null ? 'Teste de 10 dias em breve' : 'Teste de 10 dias para novos personals') :
                   access?.plan === plan.id ? 'Plano atual' : offers.some(offer => offer.id === plan.id) ? '30 dias de acesso via Pix' : 'Contratação em breve'}</p>
               </article>
             ))}
@@ -100,7 +106,7 @@ export default async function PersonalPlansPage() {
         {user.id === demoPersonal && offers.some(offer => offer.id === 'demo') && (
           <p className={styles.demoNote}>Teste Pix de R$ 0,01 disponível para esta conta de demonstração. Após a confirmação, o plano de teste fica ativo por 24 horas.</p>
         )}
-        {!access && !accessError && offers.length > 0 && <PixCheckout offers={offers} />}
+        {!accessError && checkoutOffers.length > 0 && <PixCheckout offers={checkoutOffers} renewal={renewal} />}
       </PersonalWorkspace>
     </DashboardShell>
   )
