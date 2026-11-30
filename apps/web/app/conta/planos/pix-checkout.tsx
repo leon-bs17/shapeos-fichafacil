@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Copy, QrCode } from 'lucide-react'
 import styles from './page.module.css'
@@ -36,7 +37,8 @@ export function PixCheckout({ offers, renewal }: { offers: Offer[]; renewal: boo
     return () => controller.abort()
   }, [])
 
-  const pendingId = charge?.state === 'pending' ? charge.id : null
+  const offer = offers.find(item => item.id === charge?.plan)
+  const pendingId = offer && charge?.state === 'pending' ? charge.id : null
   useEffect(() => {
     if (!pendingId) return
     let stopped = false
@@ -79,20 +81,28 @@ export function PixCheckout({ offers, renewal }: { offers: Offer[]; renewal: boo
   }
 
   const open = charge?.state === 'creating' || charge?.state === 'pending'
-  const offer = offers.find(item => item.id === charge?.plan)
+  const otherCharge = open && !offer
+  const otherChargeHref = charge?.plan === 'demo' ? '/conta/planos#teste-pix'
+    : charge?.plan === 'pro' || charge?.plan === 'performance' ? '/conta/planos/' + charge.plan : '/conta/planos'
+  const demo = offers.some(item => item.id === 'demo')
   return (
     <section className={styles.checkout} aria-labelledby="pix-title">
-      <h2 id="pix-title"><QrCode size={20} aria-hidden="true" /> {renewal ? 'Renovar com Pix' : 'Pagar com Pix'}</h2>
-      {offers.some(item => item.id !== 'demo') && <p>{renewal
+      <h2 id="pix-title"><QrCode size={20} aria-hidden="true" /> {demo ? 'Teste Pix' : renewal ? 'Renovar com Pix' : 'Pagamento via Pix'}</h2>
+      <p>{demo ? 'Cobrança de demonstração. O acesso de teste fica ativo por 24 horas após a confirmação.' : renewal
         ? 'O pagamento acrescenta 30 dias ao plano atual. A renovação é manual.'
-        : 'Pro e Performance dão 30 dias de acesso após a confirmação. A renovação é manual.'}</p>}
+        : 'Seu plano será ativado por 30 dias após a confirmação do Mercado Pago.'}</p>
+      {loading && <p role="status">Consultando cobranças em aberto…</p>}
+      {otherCharge && <>
+        <p role="status">Você tem um Pix em aberto para outro plano.</p>
+        <Link href={otherChargeHref} className="personal-command">Ver cobrança em aberto</Link>
+      </>}
       {!open && charge?.state !== 'approved' && <div className={styles.checkoutButtons}>
-        {offers.map(item => <button key={item.id} className="personal-command" type="button" disabled={busy || loading} onClick={() => void start(item.id)}>{renewal ? 'Renovar ' : ''}{item.label} · {item.price}</button>)}
+        {offers.map(item => <button key={item.id} className="personal-command" type="button" disabled={busy || loading} onClick={() => void start(item.id)}>{renewal ? 'Gerar Pix da renovação' : 'Gerar Pix'} · {item.price}</button>)}
       </div>}
-      {charge?.state === 'creating' && <button className="personal-command" type="button" disabled={busy} onClick={() => void start(charge.plan)}>Retomar geração do Pix</button>}
-      {charge?.state === 'pending' && <>
+      {offer && charge?.state === 'creating' && <button className="personal-command" type="button" disabled={busy} onClick={() => void start(charge.plan)}>Retomar geração do Pix</button>}
+      {offer && charge?.state === 'pending' && <>
         <p role="status">{charge.qrCode ? 'Aguardando confirmação do Mercado Pago.' : 'Aguardando o Mercado Pago liberar ou encerrar a cobrança.'}</p>
-        {offer && <p><strong>{offer.label} · {offer.price}</strong></p>}
+        <p><strong>{offer.label} · {offer.price}</strong></p>
         {charge.qrImage && <img className={styles.qr} src={'data:image/png;base64,' + charge.qrImage} width={220} height={220} alt="QR Code Pix da cobrança" />}
         {charge.qrCode && <div className={styles.pixCode}>
           <label htmlFor="pix-code">Pix Copia e Cola</label>

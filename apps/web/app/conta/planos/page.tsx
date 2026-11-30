@@ -1,30 +1,20 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { redirect } from 'next/navigation'
-import { ArrowLeft, ArrowUpRight, Check, CreditCard, Users } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CreditCard, Users } from 'lucide-react'
 import { DashboardShell } from '@/components/layout/dashboard-shell'
 import { PersonalPageHeader, PersonalWorkspace } from '@/components/layout/personal-workspace'
 import { PersonalBannerArt } from '@/components/layout/personal-banner-art'
 import { ShapeosBanner } from '@/components/layout/shapeos-banner'
 import { personalPlans } from '@/lib/personal-plans'
 import { canRenewPix, currentPixAccess, demoPersonal, personalStudentLimit, pixAvailable, pixOffers } from '@/lib/payments/pix'
-import { createClient } from '@/lib/supabase/server'
+import { requirePersonalAccount } from './personal-account'
 import { PixCheckout } from './pix-checkout'
 import styles from './page.module.css'
 
 export const metadata: Metadata = { title: 'Planos do Personal · ShapeOS' }
 
 export default async function PersonalPlansPage() {
-  const db = await createClient()
-  const { data: { user } } = await db.auth.getUser()
-  if (!user) redirect('/login')
-
-  const { data: profile, error: profileError } = await db.from('usuarios')
-    .select('tipo,status_conta').eq('id', user.id).single()
-  if (profileError || !profile || profile.status_conta !== 'ATIVO') redirect('/login')
-  if (profile.tipo === 'ALUNO') redirect('/painel')
-  if (profile.tipo === 'ADMIN') redirect('/admin')
-  if (profile.tipo !== 'PERSONAL') redirect('/login')
+  const { db, user } = await requirePersonalAccount()
 
   const [{ count: activeStudents, error: countError }, { access, error: accessError }, studentLimit] = await Promise.all([
     db.from('personal_alunos').select('id', { count: 'exact', head: true })
@@ -32,18 +22,10 @@ export default async function PersonalPlansPage() {
     currentPixAccess(user.id),
     personalStudentLimit(user.id),
   ])
-  const offers = (['pro', 'performance', 'demo'] as const)
-    .filter(plan => pixAvailable(plan, user.id))
-    .map(plan => ({
-      id: plan,
-      label: pixOffers[plan].name,
-      price: (pixOffers[plan].cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
-    }))
   const expires = access?.access_until ? new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo',
   }).format(new Date(access.access_until)) : null
-  const renewal = Boolean(access && canRenewPix(access.plan, access.access_until))
-  const checkoutOffers = access ? offers.filter(offer => renewal && offer.id === access.plan) : offers
+  const canDemo = !access && !accessError && user.id === demoPersonal && pixAvailable('demo', user.id)
 
   return (
     <DashboardShell>
@@ -86,27 +68,32 @@ export default async function PersonalPlansPage() {
             <p>Compare os valores e os benefícios.{studentLimit === null && ' Os limites de alunos estão previstos para o lançamento.'}</p>
           </header>
           <div className={styles.grid}>
-            {personalPlans.map(plan => (
-              <article key={plan.id} className={styles.card} data-recommended={plan.recommended ?? false}>
+            {personalPlans.map(plan => {
+              const isFree = plan.id === 'gratuito'
+              const isCurrent = !accessError && (isFree ? !access : access?.plan === plan.id)
+              const canPay = (plan.id === 'pro' || plan.id === 'performance') && !accessError && pixAvailable(plan.id, user.id)
+                && (!access || (isCurrent && canRenewPix(access.plan, access.access_until)))
+              const action = canPay ? (isCurrent ? `Renovar ${plan.name}` : `Contratar ${plan.name}`) : `Ver ${plan.name}`
+              return <article key={plan.id} className={styles.card} data-recommended={plan.recommended ?? false}>
                 <header>
                   <h3>{plan.name}</h3>
-                  {plan.recommended && <span className={styles.badge}>Recomendado</span>}
+                  {isCurrent ? <span className={styles.badge}>Plano atual</span> : plan.recommended && <span className={styles.badge}>Recomendado</span>}
                 </header>
-                <p className={styles.price}><strong>R$ {plan.price}</strong>{plan.price !== '0' && <span>/ mês</span>}</p>
+                <p className={styles.price}><strong>R$ {plan.price}</strong>{!isFree && <span>/ 30 dias</span>}</p>
                 <p className={styles.capacity}>{plan.capacity}</p>
-                <ul>
+                <ul className={styles.checklist}>
                   {plan.features.map(feature => <li key={feature}><Check size={16} aria-hidden="true" />{feature}</li>)}
                 </ul>
-                <p className={styles.availability}>{plan.id === 'gratuito' ? (studentLimit === null ? 'Teste de 10 dias em breve' : 'Teste de 10 dias para novos personals') :
-                  access?.plan === plan.id ? 'Plano atual' : offers.some(offer => offer.id === plan.id) ? '30 dias de acesso via Pix' : 'Contratação em breve'}</p>
+                <Link href={`/conta/planos/${plan.id}`} className={styles.planAction}>
+                  {action}<ArrowRight size={16} aria-hidden="true" />
+                </Link>
               </article>
-            ))}
+            })}
           </div>
         </section>
-        {user.id === demoPersonal && offers.some(offer => offer.id === 'demo') && (
-          <p className={styles.demoNote}>Teste Pix de R$ 0,01 disponível para esta conta de demonstração. Após a confirmação, o plano de teste fica ativo por 24 horas.</p>
-        )}
-        {!accessError && checkoutOffers.length > 0 && <PixCheckout offers={checkoutOffers} renewal={renewal} />}
+        {canDemo && <div id="teste-pix">
+          <PixCheckout offers={[{ id: 'demo', label: pixOffers.demo.name, price: 'R$ 0,01' }]} renewal={false} />
+        </div>}
       </PersonalWorkspace>
     </DashboardShell>
   )
