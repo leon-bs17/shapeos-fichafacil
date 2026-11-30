@@ -22,6 +22,7 @@ export default function CadastroPage() {
   const [captchaToken, setCaptchaToken] = useState('')
   const [captchaVersion, setCaptchaVersion] = useState(0)
   const [erro, setErro] = useState<string | null>(null)
+  const [avisoEmail, setAvisoEmail] = useState<string | null>(null)
   const [concluido, setConcluido] = useState<CadastroConcluido>(null)
   const [carregando, setCarregando] = useState(false)
 
@@ -33,6 +34,39 @@ export default function CadastroPage() {
     return () => media.removeEventListener('change', update)
   }, [])
   useEffect(() => { setCaptchaToken('') }, [resolvedTheme, captchaCompacto])
+
+  function resetCaptcha() {
+    setCaptchaToken('')
+    setCaptchaVersion(current => current + 1)
+  }
+
+  async function reenviarConfirmacao() {
+    setErro(null)
+    setAvisoEmail(null)
+    setCarregando(true)
+    try {
+      const { error } = await createClient().auth.resend({
+        type: 'signup',
+        email,
+        options: {
+          captchaToken: captchaToken || undefined,
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      })
+      if (error) {
+        setErro(error.status === 429
+          ? 'Aguarde alguns minutos antes de solicitar outro link.'
+          : 'Não foi possível solicitar o link agora. Tente novamente.')
+        return
+      }
+      setAvisoEmail('Se houver uma confirmação pendente, um novo link será enviado. Confira também a pasta de spam.')
+    } catch {
+      setErro('Não foi possível solicitar o link agora. Tente novamente.')
+    } finally {
+      resetCaptcha()
+      setCarregando(false)
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -70,6 +104,12 @@ export default function CadastroPage() {
       })
 
       if (error) {
+        if (error.code === 'user_already_exists' || error.code === 'email_exists') {
+          setEmail(emailLimpo)
+          setConcluido('EMAIL_E_APROVACAO')
+          resetCaptcha()
+          return
+        }
         const limiteEmail =
           error.code === 'over_email_send_rate_limit' ||
           error.status === 429 ||
@@ -77,26 +117,23 @@ export default function CadastroPage() {
 
         setErro(
           limiteEmail
-            ? 'O serviço de confirmação por e-mail atingiu o limite temporário de envios. Sua conta não foi criada. Tente novamente daqui a alguns minutos.'
-            : error.message.toLowerCase().includes('already') || error.code === 'user_already_exists'
-              ? 'Este e-mail já possui conta. Faça login.'
-              : error.message.toLowerCase().includes('captcha')
-                ? 'Verificação anti-robô falhou. Tente novamente.'
-                : 'Não foi possível criar a conta. Tente novamente.'
+            ? 'O serviço de e-mail atingiu o limite temporário de envios. Tente novamente daqui a alguns minutos.'
+            : error.message.toLowerCase().includes('captcha')
+              ? 'Verificação anti-robô falhou. Tente novamente.'
+              : 'Não foi possível criar a conta. Tente novamente.'
         )
-        setCaptchaToken('')
-        setCaptchaVersion(current => current + 1)
+        resetCaptcha()
         return
       }
 
       if (!data.user) {
-        setCaptchaToken('')
-        setCaptchaVersion(current => current + 1)
+        resetCaptcha()
         setErro('Não foi possível criar a conta. Tente novamente.')
         return
       }
 
       setEmail(emailLimpo)
+      resetCaptcha()
 
       // Personais novos são criados como PENDENTE e precisam ser aprovados
       // no painel ADMIN antes do primeiro acesso ao sistema.
@@ -107,14 +144,22 @@ export default function CadastroPage() {
         setConcluido('EMAIL_E_APROVACAO')
       }
     } catch {
-      setCaptchaToken('')
-      setCaptchaVersion(current => current + 1)
+      resetCaptcha()
       setErro('Não foi possível conectar ao serviço de cadastro. Tente novamente.')
     } finally {
       setCarregando(false)
     }
   }
 
+  const verification = captchaAtivo() && (
+    <div className="signup-verification">
+      <Captcha key={captchaVersion} onToken={setCaptchaToken} theme={resolvedTheme === 'dark' ? 'dark' : 'light'} size={captchaCompacto ? 'compact' : 'flexible'} appearance="interaction-only" />
+      <p className="signup-verification-status" role="status" aria-live="polite" aria-atomic="true">
+        {captchaToken ? <ShieldCheck size={19} aria-hidden="true" /> : <Shield size={19} aria-hidden="true" />}
+        <span>{captchaToken ? 'Verificação de segurança concluída' : 'Verificando segurança...'}</span>
+      </p>
+    </div>
+  )
 
   return (
     <main className="personal-signup" data-testid="personal-signup">
@@ -175,17 +220,26 @@ export default function CadastroPage() {
             </header>
             <div className="signup-body">
               {concluido ? (
-                <div className="signup-success" role="status">
+                <div className="signup-success" aria-busy={carregando}>
                   <div className="signup-success-icon">
                     {concluido === 'APROVACAO' ? <Clock3 size={26} aria-hidden="true" /> : <CheckCircle2 size={26} aria-hidden="true" />}
                   </div>
-                  <h2>Conta de Personal criada!</h2>
+                  <h2>{concluido === 'APROVACAO' ? 'Cadastro aguardando aprovação' : 'Confira seu e-mail'}</h2>
                   {concluido === 'APROVACAO' ? (
                     <p>Seu cadastro está <strong>aguardando aprovação do administrador</strong>. Assim que for aprovado, você poderá entrar normalmente com seu e-mail e senha.</p>
                   ) : (
-                    <p>Enviamos uma confirmação para <strong>{email}</strong>. Depois de confirmar o e-mail, seu cadastro ficará aguardando aprovação do administrador.</p>
+                    <>
+                      <p>Se <strong>{email}</strong> ainda precisar de confirmação, procure o link na caixa de entrada ou no spam. Depois de confirmar, o cadastro aguarda aprovação do administrador.</p>
+                      {verification}
+                      {avisoEmail && <p role="status">{avisoEmail}</p>}
+                      {erro && <p className="signup-error" role="alert">{erro}</p>}
+                      <button type="button" className="signup-submit" disabled={carregando || (captchaAtivo() && !captchaToken)} onClick={reenviarConfirmacao}>
+                        {carregando ? 'Solicitando link…' : 'Reenviar confirmação'}<Mail size={17} aria-hidden="true" />
+                      </button>
+                      <p>Já tem conta? <Link href="/login">Entrar</Link> ou <Link href="/recuperar-senha">recuperar a senha</Link>.</p>
+                    </>
                   )}
-                  <a href="/login" className="signup-submit">Voltar ao login<ArrowRight size={18} aria-hidden="true" /></a>
+                  {concluido === 'APROVACAO' && <Link href="/login" className="signup-submit">Voltar ao login<ArrowRight size={18} aria-hidden="true" /></Link>}
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} aria-busy={carregando}>
@@ -214,15 +268,7 @@ export default function CadastroPage() {
                       </button>
                     </div>
                   </div>
-                  {captchaAtivo() && (
-                    <div className="signup-verification">
-                      <Captcha key={captchaVersion} onToken={setCaptchaToken} theme={resolvedTheme === 'dark' ? 'dark' : 'light'} size={captchaCompacto ? 'compact' : 'flexible'} appearance="interaction-only" />
-                      <p className="signup-verification-status" role="status" aria-live="polite" aria-atomic="true">
-                        {captchaToken ? <ShieldCheck size={19} aria-hidden="true" /> : <Shield size={19} aria-hidden="true" />}
-                        <span>{captchaToken ? 'Verificação de segurança concluída' : 'Verificando segurança...'}</span>
-                      </p>
-                    </div>
-                  )}
+                  {verification}
                   {erro && <p className="signup-error" role="alert">{erro}</p>}
                   <button type="submit" className="signup-submit" disabled={carregando || (captchaAtivo() && !captchaToken)}>
                     {carregando ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" /><span>Criando conta...</span></> : <><span>Criar conta de Personal</span><ArrowRight size={18} aria-hidden="true" /></>}
@@ -290,6 +336,8 @@ export default function CadastroPage() {
         .signup-success-icon { display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin:auto;border:1px solid var(--signup-line);border-radius:50%;color:var(--signup-brand); }
         .signup-success h2 { margin:0;font-size:18px;font-weight:600; }
         .signup-success p { margin:0;font-size:13px;line-height:1.8;color:var(--signup-muted);overflow-wrap:anywhere; }
+        .signup-success .signup-error { color:var(--signup-error); }
+        .signup-success p :global(a) { color:var(--signup-brand);text-decoration:underline;text-underline-offset:3px; }
         .signup-success strong { color:var(--signup-ink);font-weight:500; }
         .personal-signup :global(a:focus-visible),button:focus-visible { outline:2px solid var(--signup-brand);outline-offset:3px;border-radius:13px; }
         @media (hover:hover) {
