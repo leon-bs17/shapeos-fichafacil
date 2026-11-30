@@ -17,7 +17,7 @@ type Charge = {
   qrImage: string | null
 }
 
-export function PixCheckout({ offers, renewal }: { offers: Offer[]; renewal: boolean }) {
+export function PixCheckout({ offers, renewal, presentationClass = '' }: { offers: Offer[]; renewal: boolean; presentationClass?: string }) {
   const router = useRouter()
   const [charge, setCharge] = useState<Charge | null>(null)
   const [error, setError] = useState('')
@@ -111,9 +111,9 @@ export function PixCheckout({ offers, renewal }: { offers: Offer[]; renewal: boo
     : [Math.floor(remaining / 60), remaining % 60].map(part => String(part).padStart(2, '0')).join(':')
   const pixCode = charge?.qrCode
   return (
-    <section className={styles.checkout} aria-labelledby="pix-title">
-      <h2 id="pix-title"><QrCode size={20} aria-hidden="true" /> {demo ? 'Teste Pix' : renewal ? 'Renovar com Pix' : 'Pagamento via Pix'}</h2>
-      {(demo || !open) && <p>{demo ? 'Cobrança de demonstração. O acesso de teste fica ativo por 24 horas após a confirmação.' : renewal
+    <section className={`${styles.checkout} ${presentationClass}`} aria-labelledby="pix-title">
+      <h2 id="pix-title"><QrCode size={20} aria-hidden="true" /> {renewal ? 'Renovar com Pix' : 'Pagamento via Pix'}</h2>
+      {!open && <p>{demo ? 'Gere a cobrança de um centavo quando estiver pronto para apresentar.' : renewal
         ? 'O pagamento acrescenta 30 dias ao plano atual. A renovação é manual.'
         : 'Seu plano será ativado por 30 dias após a confirmação do Mercado Pago.'}</p>}
       {loading && <p role="status">Consultando cobranças em aberto…</p>}
