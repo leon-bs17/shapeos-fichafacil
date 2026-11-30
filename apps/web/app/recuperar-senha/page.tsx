@@ -230,10 +230,11 @@ export default function RecuperarSenhaPage() {
             </button>
           </form>}
 
-          {mode === 'success' && <div className={styles.state} role="status"><CheckCircle2 size={32} aria-hidden="true" /><Link href="/login" className={styles.submit}>Voltar para o login</Link></div>}
+          {/* Reload auth-gated routes after recovery instead of reusing a prefetched session. */}
+          {mode === 'success' && <div className={styles.state} role="status"><CheckCircle2 size={32} aria-hidden="true" /><a href="/login" className={styles.submit}>Entrar com a nova senha</a></div>}
           {erro && <p id="recovery-error" role="alert" className={styles.error}>{erro}</p>}
           {mode !== 'success' && <footer className={styles.cardFooter}>
-            <Link href="/login"><ArrowLeft size={14} aria-hidden="true" />Voltar ao login</Link>
+            <a href="/login"><ArrowLeft size={14} aria-hidden="true" />Voltar ao login</a>
             <span><ShieldCheck size={16} aria-hidden="true" />Link seguro</span>
           </footer>}
         </section>
