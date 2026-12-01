@@ -89,3 +89,13 @@
  .personal .queryControls .filters button { min-height:44px; }
  .personal .form>.actions .command { width:100%; }
 }
+
+:global(html body [data-student-shell]) .workspace {
+  --p-panel: hsl(var(--student-surface));
+  --p-line: hsl(var(--student-divider));
+  --p-ink: hsl(var(--student-text));
+  --p-muted: hsl(var(--student-muted));
+  --p-brand: hsl(var(--student-accent));
+  --p-blue: var(--p-brand);
+  --p-danger: var(--student-danger);
+}

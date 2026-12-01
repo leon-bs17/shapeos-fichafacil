@@ -1,0 +1,158 @@
+/* Student palette. Keep these values scoped to the workspace and its dialogs. */
+:root:has([data-student-shell]) {
+  --student-background: 120.00000 4.76190% 95.88235%; /* #F4F5F4 */
+  --student-surface: 0.00000 0.00000% 100.00000%; /* #FFFFFF */
+  --student-raised: 150.00000 7.14286% 94.50980%; /* #F0F2F1 */
+  --student-text: 0.00000 0.00000% 0.00000%; /* #000000 */
+  --student-muted: 180.00000 3.52941% 33.33333%; /* #525858 */
+  --student-accent: 165.98131 100.00000% 20.98039%; /* #006B52 */
+  --student-on-accent: 0.00000 0.00000% 100.00000%; /* #FFFFFF */
+  --student-divider: 144.00000 7.93651% 87.64706%; /* #DDE2DF */
+  --student-field: 150.00000 3.17460% 49.41176%; /* #7A827E */
+  --student-sidebar: #ffffff;
+  --student-avatar-ring: #71978a;
+  --student-danger: #b42336;
+}
+html.dark:has([data-student-shell]) {
+  --student-background: 0.00000 0.00000% 0.00000%; /* #000000 */
+  --student-surface: 0.00000 0.00000% 7.84314%; /* #141414 */
+  --student-raised: 0.00000 0.00000% 11.76471%; /* #1E1E1E */
+  --student-text: 0.00000 0.00000% 96.07843%; /* #F5F5F5 */
+  --student-muted: 0.00000 0.00000% 70.58824%; /* #B4B4B4 */
+  --student-accent: 160.74627 66.33663% 60.39216%; /* #57DDB2 */
+  --student-on-accent: 0.00000 0.00000% 0.00000%; /* #000000 */
+  --student-divider: 0.00000 0.00000% 16.86275%; /* #2B2B2B */
+  --student-field: 0.00000 0.00000% 47.05882%; /* #787878 */
+  --student-sidebar: #0c0c0c;
+  --student-avatar-ring: #5d8a79;
+  --student-danger: #ff8f9b;
+}
+
+html:root:has([data-student-shell]),
+html.dark:root:has([data-student-shell]),
+html:root body [data-shapeos-app-shell="dashboard"][data-student-shell].personal-shell,
+html:root body [data-student-shell] .personal-main .shapeos-workspace {
+  --background: var(--student-background);
+  --foreground: var(--student-text);
+  --card: var(--student-surface);
+  --card-foreground: var(--student-text);
+  --popover: var(--student-raised);
+  --popover-foreground: var(--student-text);
+  --primary: var(--student-accent);
+  --primary-foreground: var(--student-on-accent);
+  --secondary: var(--student-raised);
+  --secondary-foreground: var(--student-text);
+  --muted: var(--student-raised);
+  --muted-foreground: var(--student-muted);
+  --accent: var(--student-raised);
+  --accent-foreground: var(--student-text);
+  --border: var(--student-divider);
+  --input: var(--student-field);
+  --ring: var(--student-accent);
+  --p-bg: hsl(var(--student-background));
+  --p-panel: hsl(var(--student-surface));
+  --p-ink: hsl(var(--student-text));
+  --p-muted: hsl(var(--student-muted));
+  --p-line: hsl(var(--student-divider));
+  --p-brand: hsl(var(--student-accent));
+  --p-blue: var(--p-brand);
+  --p-danger: var(--student-danger);
+  --shapeos-bg: var(--p-bg);
+  --shapeos-surface: var(--p-panel);
+  --shapeos-surface-strong: hsl(var(--student-raised));
+  --shapeos-sidebar: var(--student-sidebar);
+  --shapeos-border: var(--p-line);
+  --shapeos-text: var(--p-ink);
+  --shapeos-muted: var(--p-muted);
+  --shapeos-subtle: var(--p-muted);
+  --shapeos-brand: var(--p-brand);
+  --shapeos-on-brand: hsl(var(--student-on-accent));
+  --shapeos-brand-hover: var(--p-brand);
+  --shapeos-brand-soft: color-mix(in srgb, var(--p-brand) 8%, var(--p-panel));
+}
+
+html:root body [data-student-shell] :is(.personal-sidebar, .personal-mobile-menu) {
+  --personal-menu-bg: var(--student-sidebar);
+  --personal-menu-line: var(--p-line);
+  --personal-menu-text: var(--p-ink);
+  --personal-menu-muted: var(--p-muted);
+  --personal-menu-brand: var(--p-brand);
+  --primary: var(--student-accent);
+  --foreground: var(--student-text);
+  --muted-foreground: var(--student-muted);
+}
+
+[data-student-shell] .personal-menu-row:not([aria-current="page"]):not(.personal-logout) svg {
+  color: var(--p-muted);
+}
+
+html:root body .personal-shell[data-student-shell] .personal-avatar {
+  border: 1px solid var(--student-avatar-ring);
+  background: transparent;
+  color: var(--p-ink);
+  box-shadow: none;
+}
+
+[data-student-shell] [data-shapeos-banner] {
+  --shapeos-banner-gradient: var(--p-panel);
+  --shapeos-banner-ink: var(--p-ink);
+  --shapeos-banner-muted: var(--p-muted);
+  --shapeos-banner-brand: var(--p-brand);
+  --shapeos-banner-line: var(--p-line);
+}
+
+/* Field edges remain identifiable even when adjacent dividers are subtle. */
+html body [data-student-shell] .personal-main :is(
+  input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="file"]),
+  select, textarea
+):not([data-personal-search] input, .personal-account-password input, [data-student-mys] textarea),
+html body [data-student-shell] .personal-main :is([data-personal-search], .personal-account-password):not([data-invalid="true"]) {
+  border-color: hsl(var(--student-field));
+}
+html body [data-student-shell] .personal-main :is(
+  input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="file"]),
+  select, textarea
+):not([data-personal-search] input, .personal-account-password input, [data-student-mys] textarea):focus,
+html body [data-student-shell] .personal-main :is([data-personal-search], .personal-account-password):not([data-invalid="true"]):focus-within {
+  border-color: var(--p-brand);
+  outline: 2px solid var(--p-brand);
+  outline-offset: 2px;
+}
+
+html body [data-student-shell] .personal-content button.btn-tech.bg-primary:not([aria-pressed]) {
+  background: var(--p-brand);
+  border-color: transparent;
+  color: var(--shapeos-on-brand);
+}
+@media (hover: hover) {
+  html body [data-student-shell] .personal-content button.btn-tech.bg-primary:not([aria-pressed]):enabled:hover {
+    background: color-mix(in srgb, var(--p-brand) 92%, var(--p-panel));
+  }
+}
+
+html body [data-student-shell] [data-shapeos-theme-inline] {
+  --theme-toggle-surface: var(--p-panel);
+  --theme-toggle-text: var(--p-muted);
+  --theme-toggle-border: var(--p-line);
+  --theme-toggle-primary: var(--p-brand);
+}
+html body [data-student-shell] [data-exercise-stage] {
+  background: var(--shapeos-surface-strong);
+}
+
+html:root body .personal-shell[data-student-shell] .personal-content .personal-account-password input {
+  background: transparent;
+  border: 0;
+}
+html:root body [data-student-shell] .personal-account .personal-account-identity .personal-account-role {
+  background: var(--shapeos-brand-soft);
+  color: var(--p-brand);
+}
+
+/* The hidden skip link sits offscreen, but its shadow can still enter the viewport. */
+html:has([data-student-shell]) .skip-link {
+  background: var(--p-panel);
+  border-color: var(--p-brand);
+  color: var(--p-ink);
+  box-shadow: none;
+}

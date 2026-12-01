@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CalendarDays,
@@ -10,9 +10,7 @@ import {
 import { DashboardShell, type DashboardNavigationControls } from '@/components/layout/dashboard-shell';
 import { StudentSidebar, studentTabs, type StudentTab } from '@/components/layout/student-sidebar';
 import { PersonalPageHeader, PersonalWorkspace } from '@/components/layout/personal-workspace';
-import { PersonalBannerArt } from '@/components/layout/personal-banner-art';
 import { ShapeosBanner } from '@/components/layout/shapeos-banner';
-import { StudentTrainingWireframe } from '@/components/fitness/student-training-wireframe';
 import styles from './page.module.css';
 import overviewStyles from '../personal-overview.module.css';
 import { StudentInvitations } from '@/components/fitness/student-invitations';
@@ -47,17 +45,14 @@ import {
   type Workout,
 } from "@/services/fitness";
 
-const studentBanners: Partial<Record<StudentTab, {
-  title: ReactNode;
-  art: ComponentProps<typeof PersonalBannerArt>['variant'];
-}>> = {
-  evolucao: { title: <>Sua <span>evolução</span></>, art: 'reports' },
-  agenda: { title: <>Sua <span>agenda</span></>, art: 'agenda' },
-  avaliacao: { title: <>Suas <span>avaliações</span></>, art: 'reports' },
-  orientacoes: { title: <>Seus <span>comunicados</span></>, art: 'notices' },
-  personal: { title: <>Acompanhe seus <span>vínculos</span></>, art: 'students' },
-  biblioteca: { title: <>Encontre o <span>movimento</span> certo</>, art: 'library' },
-  dados: { title: <>Seus <span>dados</span></>, art: 'account' },
+const studentBanners: Partial<Record<StudentTab, ReactNode>> = {
+  evolucao: <>Sua <span>evolução</span></>,
+  agenda: <>Sua <span>agenda</span></>,
+  avaliacao: <>Suas <span>avaliações</span></>,
+  orientacoes: <>Seus <span>comunicados</span></>,
+  personal: <>Acompanhe seus <span>vínculos</span></>,
+  biblioteca: <>Encontre o <span>movimento</span> certo</>,
+  dados: <>Seus <span>dados</span></>,
 };
 
 export default function StudentPage() {
@@ -266,14 +261,12 @@ export default function StudentPage() {
           eyebrow={current.label}
           title={<>Olá, <span>{profile.data?.nome?.trim().split(/\s+/)[0] || 'Aluno'}</span></>}
           description="Treine, acompanhe sua evolução e compartilhe resultados com seu personal."
-          art={<StudentTrainingWireframe />}
         />}
         {banner && <ShapeosBanner
           titleId="student-banner-title"
           eyebrow={current.label}
-          title={banner.title}
+          title={banner}
           description={current.description}
-          art={<PersonalBannerArt variant={banner.art} />}
         />}
         {tab === 'treino' && <section className="personal-summary" aria-label="Resumo dos seus treinos" aria-busy={loading}>
           {[{label:'Fichas ativas',value:workouts.length,target:'treino' as const,Icon:Dumbbell},{label:'Concluídos no histórico',value:sessions.filter(s => s.status === 'CONCLUIDO').length,target:'evolucao' as const,Icon:CheckCircle2},{label:'Na agenda de hoje',value:planned.length,target:'agenda' as const,Icon:CalendarDays}].map(({label,value,target,Icon:MetricIcon}) => <button key={label} type="button" className={`personal-metric ${styles.metric}`} onClick={() => setTab(target)} disabled={loading || !!failure} aria-label={`${label}: ${loading || failure ? 'indisponível' : value}`}><span className={overviewStyles.metricIcon}><MetricIcon size={23} strokeWidth={1.75} aria-hidden="true" /></span><div><strong>{loading || failure ? '—' : value}</strong><p>{label}</p></div></button>)}

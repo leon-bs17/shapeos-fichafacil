@@ -506,3 +506,29 @@
 :global([data-personal-mys]) .workspace.workspace.workspace.workspace { width:100%; max-width:var(--personal-content-max,1400px); }
 
 .embeddedToolbar { display:flex; justify-content:flex-end; margin-bottom:12px; }
+
+/* Student Mys shares the palette of the student workspace. */
+:global(html body [data-student-shell] [data-student-mys]) .workspace.workspace.workspace {
+  --background: var(--student-background);
+  --card: var(--student-surface);
+  --foreground: var(--student-text);
+  --muted-foreground: var(--student-muted);
+  --border: var(--student-divider);
+  --primary: var(--student-accent);
+  --primary-foreground: var(--student-on-accent);
+  --mys-accent: var(--p-brand);
+  --mys-line: var(--p-line);
+  --mys-soft: var(--shapeos-brand-soft);
+  --mys-refined-surface: var(--p-panel);
+  --mys-refined-muted: var(--p-muted);
+  color: var(--p-ink);
+}
+:global(html body [data-student-shell] [data-student-mys]) .workspace.workspace.workspace .composer {
+  border-color: hsl(var(--student-field));
+}
+:global(html body [data-student-shell] [data-student-mys]) .workspace.workspace.workspace .composer:focus-within {
+  border-color: var(--p-brand);
+  outline: 2px solid var(--p-brand);
+  outline-offset: 2px;
+}
+:global([data-student-mys]) .welcomeWireframe { display: none; }

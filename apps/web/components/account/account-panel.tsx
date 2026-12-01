@@ -7,6 +7,7 @@ import { CheckCircle2, CreditCard, Dumbbell, Eye, EyeOff, KeyRound, UserRound } 
 import { PersonalPageHeader } from '@/components/layout/personal-workspace'
 import { PersonalBannerArt } from '@/components/layout/personal-banner-art'
 import { ShapeosBanner } from '@/components/layout/shapeos-banner'
+import { StudentAvatar } from '@/components/layout/student-avatar'
 import { createClient } from '@/lib/supabase/client'
 
 export function AccountPanel({ student = false, embedded = false }: { student?: boolean; embedded?: boolean }) {
@@ -89,13 +90,13 @@ export function AccountPanel({ student = false, embedded = false }: { student?: 
         eyebrow={student ? 'Minha conta' : 'Conta do Personal'}
         title={<>Seu perfil, sua <span>segurança</span></>}
         description="Gerencie seus dados e mantenha seu acesso protegido."
-        art={<PersonalBannerArt variant="account"/>}
+        art={student ? undefined : <PersonalBannerArt variant="account"/>}
       />
       <div className="personal-account-columns">
         <section className="personal-account-panel" aria-labelledby="personal-account-data-title" aria-busy={profile.isLoading}>
           <header><UserRound size={21} strokeWidth={1.75} aria-hidden="true" /><div><h2 id="personal-account-data-title">Dados da conta</h2><p>Informações do seu perfil de {student ? 'Aluno' : 'Personal'}.</p></div></header>
           {profile.isLoading ? <p className="personal-account-state" role="status">Carregando seus dados…</p> : profile.error ? <div className="personal-account-state"><p role="alert">Não foi possível carregar os dados da conta.</p><button type="button" className="personal-account-command" disabled={profile.isFetching} onClick={() => void profile.refetch()}>{profile.isFetching ? 'Carregando…' : 'Tentar novamente'}</button></div> : <>
-            <div className="personal-account-identity"><span className="personal-avatar" aria-hidden="true">{initials}</span><div><h3>{name}</h3><span className="personal-account-role">{student ? <UserRound size={12} aria-hidden="true" /> : <Dumbbell size={12} aria-hidden="true" />}{student ? 'Aluno' : 'Personal'}</span></div></div>
+            <div className="personal-account-identity">{student ? <StudentAvatar name={name} /> : <span className="personal-avatar" aria-hidden="true">{initials}</span>}<div><h3>{name}</h3><span className="personal-account-role">{student ? <UserRound size={12} aria-hidden="true" /> : <Dumbbell size={12} aria-hidden="true" />}{student ? 'Aluno' : 'Personal'}</span></div></div>
             <dl><div><dt>Nome</dt><dd>{profile.data?.nome || 'Não informado'}</dd></div><div><dt>E-mail</dt><dd>{profile.data?.email || 'Não informado'}</dd></div></dl>
           </>}
         </section>

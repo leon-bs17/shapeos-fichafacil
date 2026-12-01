@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, CircleUserRound, Megaphone, MessageCircle, Library, LifeBuoy, Users, Dumbbell, FileDown, LogOut, Ruler, TrendingUp, X } from 'lucide-react'
 import Logo from '@/davi/components/Logo'
+import { StudentAvatar } from './student-avatar'
 import type { DashboardNavigationControls } from './dashboard-shell'
 
 export const studentTabs = [
@@ -61,7 +62,6 @@ export function StudentSidebar({ collapsed, onToggle, mobileOpen, onClose, tab, 
   }
   function contents(mobile = false) {
     const compact = collapsed && !mobile
-    const initials = name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'A'
     const select = (next: StudentTab) => { if (locked) return; onSelect(next); if (mobile) onClose() }
     return <>
       <div className="personal-menu-brand">
@@ -79,7 +79,7 @@ export function StudentSidebar({ collapsed, onToggle, mobileOpen, onClose, tab, 
       <div className="personal-menu-footer">
         <button type="button" className="personal-menu-row student-footer-action" aria-label="Voltar ao app" disabled={locked || signingOut} data-shapeos-tooltip={compact ? 'Voltar ao app' : undefined} onClick={() => select('treino')}><ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />{!compact && <span>Voltar ao app</span>}</button>
         <button type="button" className="personal-menu-row personal-logout student-footer-action" aria-label={signingOut ? 'Saindo…' : 'Sair'} disabled={signingOut} data-shapeos-tooltip={compact ? 'Sair' : undefined} onClick={() => void logout()}><LogOut size={18} strokeWidth={1.75} aria-hidden="true" />{!compact && <span>{signingOut ? 'Saindo…' : 'Sair'}</span>}</button>{error && <p className="personal-menu-error" role="alert">{error}</p>}</div>
-      <div className="personal-menu-profile" data-shapeos-tooltip={compact ? `${name} · Aluno` : undefined} tabIndex={compact ? 0 : undefined} aria-label={compact ? `${name} · Aluno` : undefined}><span className="personal-avatar" aria-hidden="true">{initials}</span>{!compact && <div><p>{name}</p><span>Aluno</span></div>}</div>
+      <div className="personal-menu-profile" data-shapeos-tooltip={compact ? `${name} · Aluno` : undefined} tabIndex={compact ? 0 : undefined} aria-label={compact ? `${name} · Aluno` : undefined}><StudentAvatar name={name} />{!compact && <div><p>{name}</p><span>Aluno</span></div>}</div>
     </>
   }
   return <>

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { CheckCircle2, CircleUserRound, Library, LifeBuoy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { StudentAvatar } from '@/components/layout/student-avatar'
 import { studentTrainers } from '@/services/support'
 import { ExercisePreview, ExerciseThumbnail } from './exercise-demonstration'
 import dynamic from 'next/dynamic'
@@ -35,7 +36,7 @@ export function StudentTrainers({ studentId, onSupport }: { studentId: string; o
           {trainers.data.map(trainer => (
             <li key={trainer.id} className={s.listRow}>
               <div className="personal-student-identity">
-                <span className="personal-avatar" aria-hidden="true"><CircleUserRound size={18} /></span>
+                <StudentAvatar name={trainer.nome} />
                 <div>
                   <strong>{trainer.nome}</strong>
                   <p>{trainer.proxima_avaliacao_em ? <>Próxima avaliação em <time dateTime={trainer.proxima_avaliacao_em}>{new Date(`${trainer.proxima_avaliacao_em}T12:00:00`).toLocaleDateString('pt-BR')}</time></> : 'Próxima avaliação ainda não informada.'}</p>
