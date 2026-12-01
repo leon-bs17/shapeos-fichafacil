@@ -68,22 +68,22 @@ export const Logo = ({ size = "md", showTagline = true, stacked = false }) => {
       <rect x="84" y="58" width="18" height="12" rx="2" fill={`url(#${svgIds.chromeBar})`} />
 
       {/* Center bezel ring (metal) */}
-      <circle cx="64" cy="64" r="30" fill="#0e1116" stroke={`url(#${svgIds.ringGrad})`} strokeWidth="3.5" />
+      <circle cx="64" cy="64" r="30" fill="var(--shapeos-logo-face, #0e1116)" stroke={`url(#${svgIds.ringGrad})`} strokeWidth="3.5" />
       <circle cx="64" cy="64" r="26" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
 
       {/* Inner aqua glow */}
-      <circle cx="64" cy="64" r="22" fill={`url(#${svgIds.aquaGlow})`} opacity="0.9" filter={`url(#${svgIds.soft})`} />
-      <circle cx="64" cy="64" r="19" fill="none" stroke="#22C7C7" strokeWidth="2" opacity="0.85" />
+      <circle cx="64" cy="64" r="22" fill={`url(#${svgIds.aquaGlow})`} opacity="var(--shapeos-logo-glow, 0.9)" filter={`url(#${svgIds.soft})`} />
+      <circle cx="64" cy="64" r="19" fill="none" stroke="var(--shapeos-logo-ring, #22C7C7)" strokeWidth="2" opacity="0.85" />
 
       {/* Power symbol: open arc + vertical bar */}
       <path
         d="M 52 60 A 14 14 0 1 0 76 60"
         fill="none"
-        stroke="#31D6D6"
+        stroke="var(--shapeos-logo-power, #31D6D6)"
         strokeWidth="4"
         strokeLinecap="round"
       />
-      <rect x="61.5" y="49" width="5" height="14" rx="2.5" fill="#31D6D6" />
+      <rect x="61.5" y="49" width="5" height="14" rx="2.5" fill="var(--shapeos-logo-power, #31D6D6)" />
 
       {/* Specular highlights */}
       <ellipse cx="60" cy="53" rx="10" ry="3" fill="rgba(255,255,255,0.18)" />

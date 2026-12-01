@@ -156,3 +156,17 @@ html:has([data-student-shell]) .skip-link {
   color: var(--p-ink);
   box-shadow: none;
 }
+
+/* Jade e aço keeps the metallic plates and adapts the center of the mark. */
+[data-student-shell] [data-testid="brand-logo"] {
+  --shapeos-logo-face: var(--p-brand);
+  --shapeos-logo-ring: var(--shapeos-on-brand);
+  --shapeos-logo-power: var(--shapeos-on-brand);
+  --shapeos-logo-glow: 0;
+}
+
+html.dark [data-student-shell] [data-testid="brand-logo"] {
+  --shapeos-logo-face: #10231d;
+  --shapeos-logo-ring: var(--p-brand);
+  --shapeos-logo-power: var(--p-brand);
+}
